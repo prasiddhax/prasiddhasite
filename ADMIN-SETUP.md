@@ -44,6 +44,13 @@ To add someone: **People > Create invite > Copy link**, then send the link to th
 - The "Download CV" button builds a fresh PDF from the site's content each time. Phone, languages and job title are under **Website > CV (PDF)**. Changes show up in the PDF within about 30 seconds.
 - Contact messages are saved in the admin and emailed to you. See "Get messages by email" below.
 
+## Festivals
+**Admin > Festivals** controls the small festival pieces on the homepage.
+- They turn on and off by themselves, by date, in Nepal time. Nothing to set up.
+- Use a switch to turn one on or off yourself. **Back to automatic** undoes that.
+- Moon festivals have dates saved to the end of 2031. The page warns you before they run out. Press **Dates** to change or add any.
+- The drawings are in `lib/festivals.json`, the touch animations in `lib/festivalPlay.ts`.
+
 ## Get messages by email
 The site signs in to your Gmail (hiprasiddha@gmail.com) and sends each message from you to yourself.
 1. Turn on **2-Step Verification** for that Google account.

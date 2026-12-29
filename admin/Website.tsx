@@ -8,7 +8,7 @@ import { Area, Check, FileField, Loading, PageHead, RowTools, Text, moved, useDr
 type F = { key: string; label: string; type?: 'area' | 'image' | 'pdf' | 'check' | 'list' | 'strings'; hint?: string; fields?: F[]; item?: string };
 const RICH = '**bold** and [link text](https://…) work here.';
 
-const SECTIONS: Record<keyof Settings, { title: string; note: string; fields: F[] }> = {
+const SECTIONS: Record<Exclude<keyof Settings, 'festivals'>, { title: string; note: string; fields: F[] }> = {
   hero: { title: 'Top of homepage', note: 'Your big name and the two small lines', fields: [{ key: 'left', label: 'Name before the flower' }, { key: 'right', label: 'Name after the flower' }, { key: 'topLabel', label: 'Line above' }, { key: 'bottomLabel', label: 'Line below' }] },
   about: { title: 'About me', note: 'Photo, bio and skills. Also used in your CV', fields: [{ key: 'photo', label: 'Photo', type: 'image' }, { key: 'heading', label: 'Heading' }, { key: 'body', label: 'Bio', type: 'area', hint: RICH }, { key: 'coordinates', label: 'Coordinates' }, { key: 'place', label: 'Place' }, { key: 'columns', label: 'Skill lists', type: 'list', item: 'list', fields: [{ key: 'title', label: 'Title' }, { key: 'items', label: 'Items, one per line', type: 'area' }] }] },
   journey: { title: 'Journey & Experience', note: 'Jobs and roles on the timeline', fields: [{ key: 'heading', label: 'Heading' }, { key: 'items', label: 'Timeline', type: 'list', item: 'entry', fields: [{ key: 'year', label: 'Years' }, { key: 'title', label: 'Title' }, { key: 'link', label: 'Link (optional)' }, { key: 'description', label: 'Description', type: 'area' }] }] },
@@ -66,7 +66,7 @@ export const Website: React.FC = () => (
 );
 
 export const WebsiteSection: React.FC = () => {
-  const key = useParams().key as keyof Settings;
+  const key = useParams().key as keyof typeof SECTIONS;
   const section = SECTIONS[key];
   const toast = useToast();
   const [busy, setBusy] = useState(false);

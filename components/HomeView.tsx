@@ -4,6 +4,8 @@ import { safeUrl } from '../lib/links';
 import { draw, reveal, wipe } from '../lib/reveal';
 import { ExternalLink } from './Header';
 import { RichText } from './RichText';
+import { festivalFor } from '../lib/festivals';
+import { NamePiece } from './FestivalPiece';
 import PixelFlower from './PixelFlower';
 import WorkCard from './WorkCard';
 import ContactForm from './ContactForm';
@@ -19,6 +21,7 @@ const LocalTime = () => {
 const HomeView: React.FC = () => {
   const { settings, projects } = useContent();
   const { hero, about, journey, works, marquee, contact, socials, cv } = settings;
+  const festival = festivalFor(settings.festivals);
   const [category, setCategory] = useState('');
   const categories = useMemo(() => [...new Set(projects.map((p) => p.category).filter(Boolean))], [projects]);
   const shown = category ? projects.filter((p) => p.category === category) : projects;
@@ -31,13 +34,14 @@ const HomeView: React.FC = () => {
           <p className="label tracking-[0.3em] animate-fade-in [animation-delay:0.5s] mb-3 md:mb-0">{hero.topLabel}</p>
           <h1 aria-label={`${hero.left}i${hero.right}`} className="font-serif-italic text-name text-[21vw] md:text-[16vw] leading-none tracking-tighter flex items-end select-none">
             <span aria-hidden>{hero.left}</span>
-            <PixelFlower isSpecial className="w-[5vw] md:w-[4vw] h-[19.5vw] md:h-[15vw] ml-[2vw] mr-[0.5vw] shrink-0" />
+            <NamePiece festival={festival} />
             <span aria-hidden>{hero.right}</span>
           </h1>
           <p className="label tracking-[0.3em] animate-fade-in [animation-delay:0.9s] self-end mt-4 md:mt-2">{hero.bottomLabel}</p>
         </div>
-        <div className="absolute bottom-10 animate-bounce opacity-70 text-xs tracking-widest flex flex-col items-center gap-2" aria-hidden>
-          <span className="block w-px h-10 bg-ink/40" />SCROLL TO EXPLORE
+        <div className="absolute bottom-10 animate-bounce opacity-70 text-xs tracking-widest flex flex-col items-center gap-2 text-center">
+          <span className="block w-px h-10 bg-ink/40" aria-hidden />
+          {festival ? <span className="font-bold uppercase">{festival.wish}</span> : <span aria-hidden>SCROLL TO EXPLORE</span>}
         </div>
       </section>
 

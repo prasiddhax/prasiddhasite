@@ -143,6 +143,13 @@
    "phone": "+977 9861292675",
    "languages": "Nepali\nEnglish",
    "showProjects": true
+  },
+  "festivals": {
+   "auto": true,
+   "on": "",
+   "until": "",
+   "skip": {},
+   "dates": {}
   }
  },
  "projects": [

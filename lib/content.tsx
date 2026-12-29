@@ -33,13 +33,13 @@ export const mergeSettings = (rows: { key: string; value: unknown }[]): Settings
   return out;
 };
 
-const CACHE = 'prasiddha-content-v1';
+const CACHE = 'prasiddha-content-v2';
 const readCache = (): SiteContent | null => {
   try { return JSON.parse(localStorage.getItem(CACHE) ?? 'null'); } catch { return null; }
 };
 
-/** The big name, available before the rest of the content has loaded. */
-export const firstHero = () => (readCache() ?? fallback).settings.hero;
+/** The big name and festival, available before the rest of the content has loaded. */
+export const firstSettings = () => (readCache() ?? fallback).settings;
 
 async function load(signal: AbortSignal): Promise<SiteContent> {
   const now = new Date().toISOString();

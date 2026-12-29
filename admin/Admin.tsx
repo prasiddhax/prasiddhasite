@@ -6,6 +6,7 @@ import { Profile, ROLE_INFO, Role, db, run } from './client';
 import { Me, Text, Toasts } from './ui';
 import { ArticleEditor, Articles, ProjectEditor, Projects } from './Editors';
 import { Website, WebsiteSection } from './Website';
+import { Festivals } from './Festivals';
 import { Account, Activity, Dashboard, Media, Messages, People, Subscribers } from './Pages';
 
 const STAFF: Role[] = ['admin', 'editor'];
@@ -14,6 +15,7 @@ const NAV: { to: string; label: string; roles?: Role[]; end?: boolean }[] = [
   { to: '/admin/articles', label: 'Articles' },
   { to: '/admin/portfolio', label: 'Portfolio', roles: STAFF },
   { to: '/admin/website', label: 'Website', roles: STAFF },
+  { to: '/admin/festivals', label: 'Festivals', roles: STAFF },
   { to: '/admin/media', label: 'Media' },
   { to: '/admin/messages', label: 'Messages', roles: STAFF },
   { to: '/admin/newsletter', label: 'Newsletter', roles: ['admin'] },
@@ -124,6 +126,7 @@ const Panel: React.FC<{ me: Profile; refresh: () => void }> = ({ me, refresh }) 
             <Route path="articles" element={<Articles />} /><Route path="articles/:id" element={<ArticleEditor key={pathname} />} />
             <Route path="portfolio" element={only(STAFF, <Projects />)} /><Route path="portfolio/:id" element={only(STAFF, <ProjectEditor key={pathname} />)} />
             <Route path="website" element={only(STAFF, <Website />)} /><Route path="website/:key" element={only(STAFF, <WebsiteSection key={pathname} />)} />
+            <Route path="festivals" element={only(STAFF, <Festivals />)} />
             <Route path="media" element={<Media />} />
             <Route path="messages" element={only(STAFF, <Messages />)} />
             <Route path="newsletter" element={only(['admin'], <Subscribers />)} />

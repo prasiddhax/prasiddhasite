@@ -12,6 +12,8 @@ import NotFound from './components/NotFound';
 import { useTheme } from './lib/theme';
 import { isHomePath } from './lib/links';
 import { samePage, Tiles, usePageTransition } from './components/PageTransition';
+import { festivalFor } from './lib/festivals';
+import FestivalSky from './components/FestivalSky';
 import PixelFlower from './components/PixelFlower';
 
 const Footer = () => {
@@ -60,7 +62,8 @@ const FLOWERS = [
   { style: { bottom: '25%', right: '20%' }, size: 'w-9 h-9', speed: 1.2, color: '#FF3333', stem: 8 },
 ];
 
-const Background = () => {
+const Background: React.FC<{ home: boolean }> = ({ home }) => {
+  const festival = festivalFor(useContent().settings.festivals);
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
   useEffect(() => {
     if (!window.matchMedia('(hover: hover)').matches) return;
@@ -71,7 +74,7 @@ const Background = () => {
   return (
     <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden>
       <div className="absolute inset-0 bg-grid" />
-      {FLOWERS.map((f, i) => (
+      {festival && home ? <FestivalSky festival={festival} /> : FLOWERS.map((f, i) => (
         <div key={i} className={`absolute ${f.size} opacity-10 md:opacity-20`} style={{ ...f.style, transform: `translate(${mouse.x * f.speed}px, ${mouse.y * f.speed}px)` }}>
           <PixelFlower colorPrimary={f.color} colorSecondary={f.secondary} stemHeight={f.stem} className="w-full h-full animate-float" />
         </div>
@@ -116,7 +119,7 @@ const Site = () => {
 
   return (
     <div className="min-h-screen relative flex flex-col selection:bg-yellow-400 selection:text-blue-900">
-      <Background />
+      <Background home={isHomePath(pathname)} />
       <Header activeSection={active} />
       <div className="flex-1">
         <Routes location={shown}>

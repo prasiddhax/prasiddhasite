@@ -48,6 +48,9 @@ export interface Project {
   content: Block[];
 }
 
+/** on: turned on by hand (until: last day). skip: turned off by hand until that day. dates: your own dates instead of the saved ones. */
+export interface FestivalSettings { auto: boolean; on: string; until: string; skip: Record<string, string>; dates: Record<string, [from: string, to: string][]> }
+
 export interface Settings {
   seo: { title: string; description: string };
   hero: { left: string; right: string; topLabel: string; bottomLabel: string };
@@ -66,5 +69,6 @@ export interface Settings {
   archive: { heading: string; left: string; right: string; newsletter: string; showNewsletter: boolean };
   footer: { name: string };
   cv: { show: boolean; jobTitle: string; phone: string; languages: string; showProjects: boolean };
+  festivals: FestivalSettings;
   privacy: { updated: string; sections: { title: string; body: string }[] };
 }
