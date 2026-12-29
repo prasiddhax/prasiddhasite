@@ -7,11 +7,14 @@ import { Me, Text, Toasts } from './ui';
 import { ArticleEditor, Articles, ProjectEditor, Projects } from './Editors';
 import { Website, WebsiteSection } from './Website';
 import { Festivals } from './Festivals';
+import { Analytics } from './Analytics';
+import { OWN } from '../lib/analytics';
 import { Account, Activity, Dashboard, Media, Messages, People, Subscribers } from './Pages';
 
 const STAFF: Role[] = ['admin', 'editor'];
 const NAV: { to: string; label: string; roles?: Role[]; end?: boolean }[] = [
   { to: '/admin', label: 'Home', end: true },
+  { to: '/admin/analytics', label: 'Analytics', roles: STAFF },
   { to: '/admin/articles', label: 'Articles' },
   { to: '/admin/portfolio', label: 'Portfolio', roles: STAFF },
   { to: '/admin/website', label: 'Website', roles: STAFF },
@@ -103,6 +106,8 @@ const Panel: React.FC<{ me: Profile; refresh: () => void }> = ({ me, refresh }) 
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  // Visits from a browser that uses the admin are not counted, unless switched on in Analytics.
+  useEffect(() => { try { if (localStorage.getItem(OWN) === null) localStorage.setItem(OWN, '1'); } catch { /* storage blocked */ } }, []);
   const allowed = (r?: Role[]) => !r || r.includes(me.role);
   const only = (roles: Role[], el: React.ReactElement) => (roles.includes(me.role) ? el : <Navigate to="/admin" replace />);
   return (
@@ -126,6 +131,7 @@ const Panel: React.FC<{ me: Profile; refresh: () => void }> = ({ me, refresh }) 
             <Route path="articles" element={<Articles />} /><Route path="articles/:id" element={<ArticleEditor key={pathname} />} />
             <Route path="portfolio" element={only(STAFF, <Projects />)} /><Route path="portfolio/:id" element={only(STAFF, <ProjectEditor key={pathname} />)} />
             <Route path="website" element={only(STAFF, <Website />)} /><Route path="website/:key" element={only(STAFF, <WebsiteSection key={pathname} />)} />
+            <Route path="analytics" element={only(STAFF, <Analytics />)} />
             <Route path="festivals" element={only(STAFF, <Festivals />)} />
             <Route path="media" element={<Media />} />
             <Route path="messages" element={only(STAFF, <Messages />)} />

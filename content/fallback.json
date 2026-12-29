@@ -113,7 +113,7 @@
    "name": "PRASIDDHA SHARMA"
   },
   "privacy": {
-   "updated": "June 20, 2026",
+   "updated": "December 29, 2026",
    "sections": [
     {
      "title": "INTRODUCTION",
@@ -121,15 +121,15 @@
     },
     {
      "title": "DATA COLLECTION",
-     "body": "When you visit the site, I automatically collect certain information about your device, including information about your web browser, IP address, and time zone. Additionally, as you browse the site, I collect information about the individual web pages or projects that you view.\n\n• Log Files: Track actions occurring on the site.\n• Web Beacons: Electronic files used to record information about how you browse.\n• Cookies: Data files that are placed on your device or computer."
+     "body": "When you visit the site, I count the pages you open, roughly how long you stay, which website you came from, your country and city, and your type of device, browser and language. I also count a few actions, such as downloading my CV.\n\n• No cookies are used for this, and nothing is stored on your device to follow you.\n• Your IP address is not saved. It is turned into a scrambled code that changes every day, so I cannot recognise you from one day to the next.\n• If your browser sends a “Do Not Track” or “Global Privacy Control” signal, your visit is not counted.\n\nIf you use the contact form or newsletter, I keep the details you type in."
     },
     {
      "title": "USE OF INFORMATION",
-     "body": "I use the Device Information that I collect to help me screen for potential risk and fraud, and more generally to improve and optimize my site (for example, by generating analytics about how visitors browse and interact with the portfolio, and to assess the success of my creative projects)."
+     "body": "I use the visit numbers to understand which work people enjoy and to improve the site. I use contact details only to reply to you or to send the newsletter you asked for. Visit numbers are deleted after about two years."
     },
     {
      "title": "THIRD PARTY SERVICES",
-     "body": "I may share your Personal Information with third parties to help me use your Personal Information, as described above. For example, I use Google Analytics to help me understand how visitors use the site. You can read more about how Google uses your Personal Information here."
+     "body": "I do not sell or share your information for advertising. The site is hosted by Vercel, its database is run by Supabase, and contact messages reach me through Gmail. These companies handle the information only to provide those services."
     },
     {
      "title": "CONTACT ME",

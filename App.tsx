@@ -11,6 +11,7 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import NotFound from './components/NotFound';
 import { useTheme } from './lib/theme';
 import { isHomePath } from './lib/links';
+import { trackView } from './lib/analytics';
 import { samePage, Tiles, usePageTransition } from './components/PageTransition';
 import { festivalFor } from './lib/festivals';
 import FestivalSky from './components/FestivalSky';
@@ -100,6 +101,7 @@ const Site = () => {
   const { shown, phase } = usePageTransition();
   const { pathname, key } = shown;
   const active = useActiveSection(pathname);
+  useEffect(() => trackView(pathname), [pathname]);
   const [lastPath, setLastPath] = useState(pathname);
   useEffect(() => {
     const behavior = samePage(lastPath, pathname) && key !== 'default' ? 'smooth' : 'auto';

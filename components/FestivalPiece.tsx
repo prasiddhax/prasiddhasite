@@ -3,6 +3,7 @@ import { Festival, Theme, cellsOf, colourOf } from '../lib/festivals';
 import { FLOWER, Pixel, play } from '../lib/festivalPlay';
 import { useTheme } from '../lib/theme';
 import { calm } from '../lib/reveal';
+import { trackEvent } from '../lib/analytics';
 import PixelFlower from './PixelFlower';
 
 /** A festival piece standing still, 13 by 30 pixels. Give it a height; the width follows. */
@@ -55,7 +56,7 @@ export const NamePiece: React.FC<{ festival?: Festival }> = ({ festival }) => {
     ? '[--p:0.65vw] md:[--p:0.5vw] w-[calc(var(--p)*13)] h-[calc(var(--p)*30)] ml-[1.4vw] mr-[0.6vw]'
     : '[--p:0.41667vw] md:[--p:0.33333vw] w-[calc(var(--p)*12)] h-[calc(var(--p)*30)] ml-[2vw] mr-[0.5vw]';
   return (
-    <button type="button" onClick={() => !calm() && setRun((n) => n + 1)} aria-label={`Play the ${festival?.thing ?? 'flower'} animation`}
+    <button type="button" onClick={() => { if (calm()) return; if (!run) trackEvent('piece_touch', key); setRun((n) => n + 1); }} aria-label={`Play the ${festival?.thing ?? 'flower'} animation`}
       className={`relative shrink-0 cursor-pointer touch-manipulation transition-transform active:scale-95 [-webkit-tap-highlight-color:transparent] before:absolute before:-inset-x-[1vw] before:-inset-y-3 before:content-[''] ${size}`}>
       <span className={`block w-full h-full ${run ? 'invisible' : ''}`}>
         {festival ? <Piece festival={festival} theme={theme} className="w-full h-full" /> : <PixelFlower isSpecial className="block w-full h-full" />}

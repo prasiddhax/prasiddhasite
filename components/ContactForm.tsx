@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { trackEvent } from '../lib/analytics';
 import { api, isConnected, useContent } from '../lib/content';
 import PixelFlower from './PixelFlower';
 
@@ -25,6 +26,7 @@ const ContactForm: React.FC = () => {
       // If the emailing step itself is broken, still save the message in the admin.
       if (!res.ok) await api('rpc/submit_contact', { method: 'POST', body: JSON.stringify({ p_name: form.name, p_email: form.email, p_message: form.message, p_website: form.website }) });
       setState('sent');
+      trackEvent('contact');
       setForm({ name: '', email: '', message: '', website: '' });
     } catch (err) {
       setState('idle');

@@ -44,6 +44,12 @@ To add someone: **People > Create invite > Copy link**, then send the link to th
 - The "Download CV" button builds a fresh PDF from the site's content each time. Phone, languages and job title are under **Website > CV (PDF)**. Changes show up in the PDF within about 30 seconds.
 - Contact messages are saved in the admin and emailed to you. See "Get messages by email" below.
 
+## Analytics
+1. Open **Admin > Analytics**, press **Copy the setup code**, paste it in **Supabase > SQL Editor** and press **Run**. (It is the file `supabase/003_analytics.sql`.)
+2. Nothing to add in Vercel. Visits start counting straight away.
+
+No cookies and no IP addresses are saved. Bots, people who ask not to be tracked, and browsers that have opened the admin are not counted. Numbers are deleted after 25 months.
+
 ## Festivals
 **Admin > Festivals** controls the small festival pieces on the homepage.
 - They turn on and off by themselves, by date, in Nepal time. Nothing to set up.

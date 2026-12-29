@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, formatDate, isConnected, useContent, usePageTitle } from '../lib/content';
+import { trackEvent } from '../lib/analytics';
 import { safeUrl } from '../lib/links';
 import { reveal } from '../lib/reveal';
 import { Post } from '../types';
@@ -18,6 +19,7 @@ const Newsletter: React.FC<{ text: string }> = ({ text }) => {
     try {
       await api('rpc/subscribe', { method: 'POST', body: JSON.stringify({ p_email: email }) });
       setState('done');
+      trackEvent('newsletter');
     } catch (err) { setState('idle'); setError(err instanceof TypeError ? 'Please check your connection and try again.' : (err as Error).message); }
   };
   return (
