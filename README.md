@@ -4,6 +4,7 @@ Portfolio and blog of Prasiddha Sharma. React, TypeScript, Vite and Tailwind on 
 
 - `App.tsx`, `components/`: the public site
 - `admin/`: the admin panel (loaded only on `/admin`)
+- `cv/`, `api/cv.js`: the CV PDF, built from the site's content on each download
 - `supabase/`: database setup, run by hand in the Supabase SQL Editor
 - `content/fallback.json`: built-in content, shown if the database is not connected or not reachable
 

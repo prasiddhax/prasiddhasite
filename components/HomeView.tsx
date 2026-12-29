@@ -17,7 +17,7 @@ const LocalTime = () => {
 
 const HomeView: React.FC = () => {
   const { settings, projects } = useContent();
-  const { hero, about, journey, works, marquee, contact, socials } = settings;
+  const { hero, about, journey, works, marquee, contact, socials, cv } = settings;
   const [category, setCategory] = useState('');
   const categories = useMemo(() => [...new Set(projects.map((p) => p.category).filter(Boolean))], [projects]);
   const shown = category ? projects.filter((p) => p.category === category) : projects;
@@ -51,7 +51,7 @@ const HomeView: React.FC = () => {
             </div>
             <div className="mt-3 flex flex-wrap justify-between items-center gap-x-4 text-xs font-bold">
               <span className="opacity-70 leading-relaxed">{about.coordinates}<br />{about.place}</span>
-              {safeUrl(about.cvUrl) && <a href={safeUrl(about.cvUrl)} target="_blank" rel="noopener noreferrer" className="label text-yellow-300 underline underline-offset-4 hover:text-white py-3">Download CV</a>}
+              {cv.show && <a href="/prasiddha-sharma-cv.pdf" className="label text-yellow-300 underline underline-offset-4 hover:text-white py-3">Download CV</a>}
             </div>
           </div>
           <div className="lg:col-span-7 min-w-0">

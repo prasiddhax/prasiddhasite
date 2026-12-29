@@ -16,7 +16,6 @@
    "body": "I'm **prasiddha**, a creative designer and Adobe® Certified Professional blending digital craftsmanship with playful interactions.\n\nCurrently focused on building immersive experiences that feel alive, I believe technology should have a soul and the courage to be imperfect.",
    "coordinates": "27.7172° N, 85.3240° E",
    "place": "KATHMANDU NP",
-   "cvUrl": "/prasiddha-sharma-cv.pdf",
    "columns": [
     {
      "title": "Core Tech",
@@ -72,7 +71,7 @@
    "available": true,
    "statusText": "Available",
    "replyNote": "I USUALLY RESPOND WITHIN 24-48 WORKING HOURS.",
-   "email": "prasiddha.business@gmail.com"
+   "email": "hiprasiddha@gmail.com"
   },
   "socials": {
    "links": [
@@ -89,7 +88,7 @@
     {
      "label": "Email",
      "short": "EM",
-     "url": "mailto:prasiddha.business@gmail.com"
+     "url": "mailto:hiprasiddha@gmail.com"
     },
     {
      "label": "WhatsApp",
@@ -134,9 +133,16 @@
     },
     {
      "title": "CONTACT ME",
-     "body": "For more information about my privacy practices, if you have questions, or if you would like to make a complaint, please contact Griffity Studios by e-mail at brand@griffitystudios.com"
+     "body": "For more information about my privacy practices, if you have questions, or if you would like to make a complaint, please contact me by e-mail at hiprasiddha@gmail.com"
     }
    ]
+  },
+  "cv": {
+   "show": true,
+   "jobTitle": "",
+   "phone": "+977 9861292675",
+   "languages": "Nepali\nEnglish",
+   "showProjects": true
   }
  },
  "projects": [

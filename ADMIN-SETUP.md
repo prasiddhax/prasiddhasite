@@ -5,7 +5,7 @@ About 10 minutes, once. The website works normally before and during this.
 ## 1. Create the database
 1. Go to supabase.com and create a **new project** called `prasiddha-design` (keep it separate from The Ninety Minutes). Choose the Mumbai or Singapore region.
 2. Open **SQL Editor > New query**. Paste everything from `supabase/001_setup.sql` and press **Run**.
-   - It uses `prasiddha.business@gmail.com` as your sign-in email. To use another one, change it near the end of the file first.
+   - It uses `hiprasiddha@gmail.com` as your sign-in email. To use another one, change it near the end of the file first.
 3. The result shows a **private link**. Copy it and keep it for step 4. Don't share it: it creates the admin account.
 4. New query again: paste `supabase/002_current_content.sql` and press **Run**. This copies in your current projects, articles and text.
 
@@ -41,4 +41,5 @@ To add someone: **People > Create invite > Copy link**, then send the link to th
 ## Good to know
 - Supabase's own email service only sends to members of your Supabase account, so "Forgot password" works for you but not for other people until you add an email service (Authentication > SMTP). Until then, remove the person and invite them again.
 - Free Supabase projects pause after about a week without use. If that happens the site shows the original built-in content until you press **Restore** in Supabase.
+- The "Download CV" button builds a fresh PDF from the site's content each time. Phone, languages and job title are under **Website > CV (PDF)**. Changes show up in the PDF within about 30 seconds.
 - Contact messages appear in the admin. No email alert is sent yet.

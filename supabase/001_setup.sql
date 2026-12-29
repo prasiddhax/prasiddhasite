@@ -291,7 +291,7 @@ create policy "media delete" on storage.objects for delete to authenticated
 -- Change the email here first if you want to sign in with a different one.
 delete from public.invites where used_at is null and expires_at < now();
 insert into public.invites (email, role, expires_at)
-select 'prasiddha.business@gmail.com', 'admin', now() + interval '30 days'
+select 'hiprasiddha@gmail.com', 'admin', now() + interval '30 days'
 where not exists (select 1 from public.profiles where role = 'admin')
 on conflict do nothing;
 

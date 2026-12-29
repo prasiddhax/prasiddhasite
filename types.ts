@@ -53,7 +53,7 @@ export interface Settings {
   hero: { left: string; right: string; topLabel: string; bottomLabel: string };
   about: {
     photo: string; heading: string; body: string; coordinates: string; place: string;
-    cvUrl: string; columns: { title: string; items: string }[];
+    columns: { title: string; items: string }[];
   };
   journey: { heading: string; items: { year: string; title: string; link: string; description: string }[] };
   works: { heading: string; note: string };
@@ -65,5 +65,6 @@ export interface Settings {
   socials: { links: { label: string; short: string; url: string }[] };
   archive: { heading: string; left: string; right: string; newsletter: string; showNewsletter: boolean };
   footer: { name: string };
+  cv: { show: boolean; jobTitle: string; phone: string; languages: string; showProjects: boolean };
   privacy: { updated: string; sections: { title: string; body: string }[] };
 }
