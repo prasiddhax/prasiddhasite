@@ -21,7 +21,7 @@ export const Piece: React.FC<{ festival: Festival; theme: Theme; className?: str
 
 // The canvas is bigger than the piece, so kites and sparks have room to fly.
 const W = 78, H = 54, LEFT = 32, TOP = 16;
-const SLOW = ['thanksgiving', 'newyear', 'earth'];
+const SLOW = ['thanksgiving', 'newyear', 'earth', 'birthday'];
 
 /** The piece inside the big name: the everyday flower or the festival. It plays once when touched. */
 export const NamePiece: React.FC<{ festival?: Festival }> = ({ festival }) => {

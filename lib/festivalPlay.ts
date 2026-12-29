@@ -34,6 +34,10 @@ teej:(c,t)=>{const w=t*26-3,on=t>.04&&t<.96;return hang(c,7*swing(t,2),0).map(([
 chhath:(c,t)=>{const s=up(t),o=[...low(c,12)];for(let i=0;i<R(9*s);i++){const w=R(t*10)%2;if((i+w)%3){o.push([-2-i,28+(i+w)%2,'C'],[14+i,28+(i+w)%2,'C'])}}const d=-R(8*s);const sun=top(c,12);return[...o,...sun.filter(p=>Math.hypot(p[0]-6,p[1]-7)<5.2).map(p=>[p[0],p[1]+d,p[2]]),...sun.filter(p=>Math.hypot(p[0]-6,p[1]-7)>=5.2).map(([x,y,k])=>[R(6+(x-6)*(1+.5*s)),R(7+(y-7)*(1+.5*s))+d,k])]},
 lhosar:(c,t)=>{const s=up(t);return[...c.filter(p=>p[0]<5||p[1]<3||p[1]>23),...c.filter(p=>p[0]>4&&p[1]>2&&p[1]<24).flatMap(([x,y,k])=>{const X=5+(x-5)*(1+.5*s),d=R(1.8*s*sin((x-5)*.9-t*30));return s>.1?[[R(X),y+d,k],[Math.floor(X),y+d,k]]:[[x,y,k]]}),...burst(t,16,['W','w'],{x:3,y:20,w:15,h:15,shape:SQ})]},
 maghe:(c,t)=>{const h=t<.6?-11*sin(PI*t/.6):-3*sin(PI*(t-.6)/.4);return[...low(c,6),...mv(top(c,6),0,h),...burst(t,14,['S','T'],{y:8,w:13,h:9})]},
+birthday:(c,t)=>{const lit=t<.14?1:t>.78?Math.min(1,(t-.78)/.16):0,o=low(c,6),f=top(c,6);
+if(lit)o.push(...(lit<1?zoom(f,6,7,lit):t>.03?mv(f,t<.09?1:2,0).filter(p=>p[1]>1):f));
+else for(let i=0;i<5;i++){const u=(t-.14)*1.7-i*.12;if(u>0&&u<1)o.push([R(6+2*sin(u*7+i)),R(6-15*u),u>.6?'w':'W'],...(u>.3?[[R(7+2*sin(u*7+i)),R(6-15*u),'w']]:[]))}
+return[...o,...burst(t,26,['P','Y','C','V','L','O'],{y:9,w:21,h:15,g:22,shape:SQ,from:.14})]},
 indra:(c,t)=>{const o=up(t)>.3&&R(t*9)%2?2:0,h=c.filter(p=>p[1]<20);const d=5*swing(t,3);return[...burst(t,12,['O','R','Y'],{y:16,w:16,h:12,shape:PLUS}),...lean(c.filter(p=>p[1]>=20),d),...mv(h.filter(p=>p[1]<15),d,-o),...(o?h.filter(p=>p[1]==14).flatMap(([x,y])=>x>1&&x<11?[[x+R(d),13,'K'],[x+R(d),14,'K']]:[]):[]),...mv(h.filter(p=>p[1]>=15),d,0)]},
 };
 export type Pixel = [x: number, y: number, colour: string];

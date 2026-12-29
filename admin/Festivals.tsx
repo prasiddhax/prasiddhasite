@@ -142,7 +142,7 @@ export const Festivals: React.FC = () => {
           );
         })}
       </ul>
-      <p className="text-sm text-neutral-600 mt-6">Moon festivals can move by a day when the official calendar comes out, so check the date before a big one. If two fall on the same day, Dashain, Tihar and Chhath show first, then the shorter one.</p>
+      <p className="text-sm text-neutral-600 mt-6">Moon festivals can move by a day when the official calendar comes out, so check the date before a big one. If two fall on the same day, your birthday, Dashain, Tihar and Chhath show first, then the shorter one.</p>
 
       {editing && <Dates festival={editing} settings={s} busy={busy} onClose={() => setEditing(undefined)}
         onSave={(d) => save({ ...s, dates: d ? { ...s.dates, [editing.key]: d } : without(s.dates, editing.key) }, () => `${editing.name} dates saved.`)} />}

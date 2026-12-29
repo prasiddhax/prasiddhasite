@@ -19,6 +19,7 @@ export const addDays = (day: string, n: number) => new Date(Date.parse(day) + n 
 
 // Festivals on the same date every year never need a saved list.
 const FIXED: Record<string, (year: number) => Range> = {
+  birthday: (y) => [`${y}-06-20`, `${y}-06-20`],
   christmas: (y) => [`${y}-12-20`, `${y}-12-26`],
   newyear: (y) => [`${y}-12-31`, `${y + 1}-01-02`],
   valentines: (y) => [`${y}-02-14`, `${y}-02-14`],
@@ -37,10 +38,10 @@ export const datesOf = (f: Festival, s: FestivalSettings, day = today()): Range[
 export const rangeToday = (f: Festival, s: FestivalSettings, day = today()) => datesOf(f, s, day).find((r) => r[0] <= day && day <= r[1]);
 export const nextRange = (f: Festival, s: FestivalSettings, day = today()) => datesOf(f, s, day).filter((r) => r[1] >= day).sort((a, b) => a[0].localeCompare(b[0]))[0];
 
-const BIG = ['dashain', 'tihar', 'chhath'];
+const BIG = ['birthday', 'dashain', 'tihar', 'chhath'];
 const length = (r: Range) => Date.parse(r[1]) - Date.parse(r[0]);
 
-/** Your own choice first. Otherwise by date: Dashain, Tihar and Chhath win, then the shortest festival. */
+/** Your own choice first. Otherwise by date: your birthday, Dashain, Tihar and Chhath win, then the shortest festival. */
 export function activeFestival(s: FestivalSettings, day = today()): Festival | undefined {
   if (s.on && (!s.until || day <= s.until)) return festivalOf(s.on);
   if (!s.auto) return undefined;
