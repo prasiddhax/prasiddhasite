@@ -60,9 +60,16 @@ export const Field: React.FC<{ label: string; hint?: string; children: (id: stri
   return <div className="min-w-0"><label htmlFor={id} className="a-label">{label}</label>{children(id)}{hint && <p className="a-hint">{hint}</p>}</div>;
 };
 
+/** React copies a normal field's value into the page's HTML. This keeps a typed password out of it. */
+const PasswordInput: React.FC<{ id: string; value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>> = ({ value, onChange, ...rest }) => {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (!value && ref.current) ref.current.value = ''; }, [value]);
+  return <input {...rest} ref={ref} className="a-input" onChange={(e) => onChange(e.target.value)} />;
+};
+
 export const Text: React.FC<{ label: string; value: string; onChange: (v: string) => void; hint?: string; list?: string[]; placeholder?: string; type?: string; required?: boolean; autoComplete?: string }> =
   ({ label, value, onChange, hint, list, ...rest }) => (
-    <Field label={label} hint={hint}>{(id) => (
+    <Field label={label} hint={hint}>{(id) => rest.type === 'password' ? <PasswordInput id={id} value={value} onChange={onChange} {...rest} /> : (
       <><input id={id} className="a-input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} list={list ? `${id}-l` : undefined} {...rest} />
         {list && <datalist id={`${id}-l`}>{list.map((o) => <option key={o} value={o} />)}</datalist>}</>
     )}</Field>
