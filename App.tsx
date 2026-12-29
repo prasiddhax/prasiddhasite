@@ -9,6 +9,7 @@ import ArchiveView from './components/ArchiveView';
 import ArticleView from './components/ArticleView';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import NotFound from './components/NotFound';
+import { isHomePath } from './lib/links';
 import PixelFlower from './components/PixelFlower';
 
 const Footer = () => {
@@ -76,29 +77,37 @@ const Background = () => {
 
 /** Highlights the section currently under the middle of the screen. */
 const useActiveSection = () => {
-  const { pathname } = useLocation();
+  const onHome = isHomePath(useLocation().pathname);
   const [active, setActive] = useState('home');
   useEffect(() => {
-    if (pathname !== '/') return;
+    if (!onHome) return;
     const observer = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-50% 0px -50% 0px' });
     ['home', 'about', 'works', 'contact'].forEach((id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
     return () => observer.disconnect();
-  }, [pathname]);
+  }, [onHome]);
   return active;
 };
 
 const Site = () => {
-  const { pathname, hash, key } = useLocation();
+  const { pathname, key } = useLocation();
   const active = useActiveSection();
   const [lastPath, setLastPath] = useState(pathname);
   useEffect(() => {
-    const samePage = lastPath === pathname;
+    const samePage = lastPath === pathname || (isHomePath(lastPath) && isHomePath(pathname));
+    const behavior = samePage && key !== 'default' ? 'smooth' : 'auto';
     setLastPath(pathname);
-    const el = hash && document.getElementById(hash.slice(1));
-    if (el) el.scrollIntoView({ behavior: samePage && key !== 'default' ? 'smooth' : 'auto' });
-    else if (!samePage) window.scrollTo(0, 0);
+    const section = isHomePath(pathname) && pathname !== '/' && document.getElementById(pathname.replace(/\//g, ''));
+    if (section) {
+      section.scrollIntoView({ behavior });
+      if (behavior === 'auto') {
+        // Fonts can change the page height just after it opens, so line it up once more, unless the visitor has scrolled.
+        const y = window.scrollY;
+        document.fonts.ready.then(() => { if (Math.abs(window.scrollY - y) < 5) section.scrollIntoView({ behavior }); });
+      }
+    }
+    else if (key !== 'default') window.scrollTo({ top: 0, behavior });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, hash, key]);
+  }, [pathname, key]);
 
   return (
     <div className="min-h-screen relative flex flex-col selection:bg-yellow-400 selection:text-blue-900">
@@ -106,7 +115,7 @@ const Site = () => {
       <Header activeSection={active} />
       <div className="flex-1">
         <Routes>
-          <Route path="/" element={<HomeView />} />
+          <Route path="/:section?" element={isHomePath(pathname) ? <HomeView /> : <NotFound />} />
           <Route path="/project/:slug" element={<ProjectView />} />
           <Route path="/archive" element={<ArchiveView />} />
           <Route path="/archive/:slug" element={<ArticleView />} />

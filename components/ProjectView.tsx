@@ -32,13 +32,13 @@ const ProjectView: React.FC = () => {
   const i = projects.findIndex((p) => p.slug === slug);
   const project = projects[i];
   usePageTitle(project?.title ?? 'Project not found');
-  if (!project) return <NotFound what="Project" to="/#works" back="Back to works" />;
+  if (!project) return <NotFound what="Project" to="/works" back="Back to works" />;
   const next = projects[(i + 1) % projects.length];
   const prev = projects[(i - 1 + projects.length) % projects.length];
 
   return (
     <main className="relative z-10 px-5 md:px-12 pt-24 md:pt-32 pb-16 max-w-7xl mx-auto">
-      <Link to="/#works" className="label inline-flex items-center gap-3 min-h-[44px] mb-6 md:mb-10 opacity-90 hover:text-yellow-300">← Back to works</Link>
+      <Link to="/works" className="label inline-flex items-center gap-3 min-h-[44px] mb-6 md:mb-10 opacity-90 hover:text-yellow-300">← Back to works</Link>
       <ProjectBody project={project} />
       {projects.length > 1 && (
         <nav className="border-t border-white/10 pt-8 md:pt-16 mt-16 md:mt-28 grid grid-cols-1 sm:grid-cols-2 gap-8" aria-label="More projects">

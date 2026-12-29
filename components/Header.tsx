@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useContent } from '../lib/content';
-import { safeUrl } from '../lib/links';
+import { isHomePath, safeUrl } from '../lib/links';
 
 export const ExternalLink: React.FC<{ url: string; className?: string; children: React.ReactNode }> = ({ url, className, children }) => {
   const href = safeUrl(url);
@@ -10,9 +10,9 @@ export const ExternalLink: React.FC<{ url: string; className?: string; children:
 };
 
 const NAV = [
-  { id: 'about', label: 'About', to: '/#about' },
-  { id: 'works', label: 'Works', to: '/#works' },
-  { id: 'contact', label: 'Contact', to: '/#contact' },
+  { id: 'about', label: 'About', to: '/about' },
+  { id: 'works', label: 'Works', to: '/works' },
+  { id: 'contact', label: 'Contact', to: '/contact' },
   { id: 'archive', label: 'Archive', to: '/archive' },
 ];
 
@@ -20,7 +20,7 @@ const Header: React.FC<{ activeSection: string }> = ({ activeSection }) => {
   const { settings } = useContent();
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const isActive = (id: string) => (id === 'archive' ? location.pathname.startsWith('/archive') : location.pathname === '/' && activeSection === id);
+  const isActive = (id: string) => (id === 'archive' ? location.pathname.startsWith('/archive') : isHomePath(location.pathname) && activeSection === id);
 
   useEffect(() => setOpen(false), [location]);
   useEffect(() => {
@@ -34,7 +34,7 @@ const Header: React.FC<{ activeSection: string }> = ({ activeSection }) => {
   return (
     <>
       <nav className="fixed top-0 inset-x-0 z-50 px-5 md:px-12 h-16 md:h-20 flex justify-between items-center gap-6 bg-[#0044CC]/80 backdrop-blur-md border-b border-white/10">
-        <Link to="/#home" className="label opacity-80 hover:opacity-100 py-3">{settings.footer.name}</Link>
+        <Link to="/" className="label opacity-80 hover:opacity-100 py-3">{settings.footer.name}</Link>
 
         <div className="hidden md:flex gap-8 lg:gap-12 text-sm font-bold tracking-widest uppercase">
           {NAV.map((n) => (

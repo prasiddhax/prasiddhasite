@@ -1,3 +1,7 @@
+/** Homepage sections with their own address, such as prasiddha.design/about. */
+export const SECTIONS = ['about', 'works', 'contact'];
+export const isHomePath = (path: string) => path === '/' || SECTIONS.includes(path.replace(/^\/|\/$/g, ''));
+
 /** Only lets through link types that are safe to put on a page. */
 export const safeUrl = (url?: string) => {
   const u = (url ?? '').trim();
