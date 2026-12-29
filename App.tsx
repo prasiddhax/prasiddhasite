@@ -9,11 +9,13 @@ import ArchiveView from './components/ArchiveView';
 import ArticleView from './components/ArticleView';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import NotFound from './components/NotFound';
+import { useTheme } from './lib/theme';
 import { isHomePath } from './lib/links';
 import PixelFlower from './components/PixelFlower';
 
 const Footer = () => {
   const { settings } = useContent();
+  const theme = useTheme();
   useEffect(() => {
     const script = document.createElement('script');
     script.src = 'https://unpkg.com/website-carbon-badges@1.1.3/b.min.js';
@@ -22,13 +24,15 @@ const Footer = () => {
     return () => { script.remove(); };
   }, []);
   return (
-    <footer className="relative z-10 px-5 py-10 md:py-12 flex flex-col items-center gap-2 text-center text-xs font-bold tracking-wider border-t border-line">
+    <footer className="relative z-10 px-5 pt-10 pb-24 md:py-12 flex flex-col items-center gap-2 text-center text-xs font-bold tracking-wider border-t border-line">
       <p className="uppercase leading-relaxed">
-        {settings.footer.name} — {new Date().getFullYear()}. Maintained by{' '}
+        {settings.footer.name} — {new Date().getFullYear()}
+        <br />
+        Maintained by{' '}
         <a href="https://www.griffitystudios.com" target="_blank" rel="noopener noreferrer" className="text-griffity hover:text-ink">GriffityStudios</a>
       </p>
       <p className="uppercase opacity-90">All rights reserved • <Link to="/privacypolicy" className="underline underline-offset-4 hover:text-accent inline-block py-3">Privacy policy</Link></p>
-      <div id="wcb" className="carbonbadge" />
+      <div id="wcb" className={`carbonbadge ${theme === 'light' ? '' : 'wcb-d'}`} />
     </footer>
   );
 };
