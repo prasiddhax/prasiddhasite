@@ -8,7 +8,7 @@ const ThemeSwitch: React.FC<{ labels?: boolean; className?: string }> = ({ label
     <div role="group" aria-label="Colour theme" className={`${labels ? 'flex flex-wrap gap-2' : 'flex border border-line bg-card p-0.5'} ${className}`}>
       {THEMES.map((t) => (
         <button key={t.id} type="button" aria-pressed={theme === t.id} aria-label={`${t.label} theme`} title={t.label} onClick={() => setTheme(t.id)}
-          className={`flex items-center justify-center gap-2 border-2 ${theme === t.id ? 'border-accent' : labels ? 'border-line' : 'border-transparent'} ${labels ? 'min-h-[48px] px-3 text-sm' : 'w-9 h-10 md:w-8 md:h-8 hover:border-line'}`}>
+          className={`flex items-center justify-center gap-2 border-2 ${theme === t.id ? 'border-accent' : labels ? 'border-line' : 'border-transparent hover:border-line'} ${labels ? 'min-h-[48px] px-3 text-sm' : 'w-9 h-10 md:w-8 md:h-8'}`}>
           <span className="w-4 h-4 shrink-0 border border-[#8A97B5]" style={{ backgroundColor: t.page }} />
           {labels && t.label}
         </button>
