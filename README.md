@@ -1,10 +1,17 @@
+# prasiddha.design
 
-## Run Locally
+Portfolio and blog of Prasiddha Sharma. React, TypeScript, Vite and Tailwind on Vercel, with Supabase behind `/admin`.
 
-**Prerequisites:**  Node.js
+- `App.tsx`, `components/`: the public site
+- `admin/`: the admin panel (loaded only on `/admin`)
+- `supabase/`: database setup, run by hand in the Supabase SQL Editor
+- `content/fallback.json`: built-in content, shown if the database is not connected or not reachable
 
+First-time setup of the admin: see [ADMIN-SETUP.md](ADMIN-SETUP.md).
 
-1. Install dependencies:
-   `npm install`
-2. Run the app:
-   `npm run dev`
+## Run locally
+    npm install
+    cp .env.example .env.local   # optional: add the Supabase values
+    npm run dev
+
+`npm run check` type-checks the project.

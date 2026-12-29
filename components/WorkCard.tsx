@@ -1,55 +1,37 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Project } from "../types";
-import { PixelFlowerRenderer } from "./PixelFlowerRenderer";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Block, Project } from '../types';
+import { safeUrl } from '../lib/links';
+import { PixelFlowerRenderer } from './PixelFlowerRenderer';
 
-interface WorkCardProps {
-  project: Project;
-  offsetTop?: boolean;
-}
+/** Uses the project's cover, or the first picture inside it if no cover is set. */
+const coverOf = (p: Project) => {
+  if (p.thumbnail) return p.thumbnail;
+  for (const b of p.content as Block[]) {
+    if (b.type === 'image' || b.type === 'text-image') return b.image?.src;
+    if ((b.type === 'image-pair' || b.type === 'gallery') && b.images?.[0]) return b.images[0].src;
+  }
+  return '';
+};
 
-const WorkCard: React.FC<WorkCardProps> = ({ project, offsetTop = false }) => {
-  const [isHovered, setIsHovered] = useState(false);
-  const navigate = useNavigate();
-
+const WorkCard: React.FC<{ project: Project }> = ({ project }) => {
+  const cover = safeUrl(coverOf(project));
   return (
-    <div
-      onClick={() => {
-        window.scrollTo({ top: 0 });
-        navigate(`/project/${project.id}`);
-      }}
-      className={`p-6 flex flex-col gap-6 transition-all duration-500 border border-white/5 bg-white/5 animate-fade-in cursor-pointer ${offsetTop ? "md:mt-12" : ""} ${isHovered ? "translate-y-[-8px] bg-white/10 border-white/20" : ""}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className="aspect-[4/5] relative overflow-hidden group">
-        {/* Background thumbnail */}
-        <img
-          src={project.thumbnail}
-          alt={project.title}
-          className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${isHovered ? "scale-105" : ""}`}
-        />
-
-        {/* Dark overlay so the flower + text stay readable over any photo */}
-        <div className="absolute inset-0 bg-blue-950/50 transition-colors duration-500 group-hover:bg-blue-950/40" />
-
-        {/* Flower accent, floating on top */}
-        {project.flowerType && (
-  <div className="absolute inset-0 flex items-center justify-center">
-    <div className={`w-24 h-24 transition-transform duration-300 ${isHovered ? "scale-110 rotate-6" : ""}`}>
-      <PixelFlowerRenderer flowerType={project.flowerType} className="w-full h-full drop-shadow-lg" />
-    </div>
-  </div>
-)}
-        </div>
-
-      <div className="flex flex-col gap-2">
-        <h3 className="text-3xl font-serif-italic">{project.title}</h3>
-        <p className="text-[10px] opacity-60 tracking-[0.2em] font-bold font-mono uppercase">
-          {project.category} / {project.year}
-        </p>
+    <Link to={`/project/${project.slug}`}
+      className={`group p-4 md:p-6 flex flex-col gap-4 md:gap-6 border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all duration-500 md:hover:-translate-y-2 ${project.offset_top ? 'lg:mt-12' : ''}`}>
+      <div className="aspect-[4/3] sm:aspect-[4/5] relative overflow-hidden bg-blue-900/40">
+        {cover && <img src={cover} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />}
+        {project.flower_type && (
+          <div className="absolute inset-0 bg-blue-950/40 flex items-center justify-center">
+            <PixelFlowerRenderer flowerType={project.flower_type} className="w-20 h-20 md:w-24 md:h-24 drop-shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
+          </div>
+        )}
       </div>
-    </div>
+      <div>
+        <h3 className="font-serif-italic text-2xl md:text-3xl">{project.title}</h3>
+        <p className="text-xs opacity-80 tracking-[0.15em] font-bold uppercase mt-2">{[project.category, project.year].filter(Boolean).join(' / ')}</p>
+      </div>
+    </Link>
   );
 };
 

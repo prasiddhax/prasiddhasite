@@ -1,0 +1,97 @@
+import React from 'react';
+import { Aspect, Block, ImageBlock } from '../types';
+import { embedUrl, safeUrl } from '../lib/links';
+import { RichText } from './RichText';
+import { PixelFlowerRenderer } from './PixelFlowerRenderer';
+import { SunflowerPixelArt, ColorGridPixelArt } from './PixelArt';
+
+const ASPECT: Record<Aspect, string> = {
+  auto: '', '16/9': 'aspect-[16/9]', '1/1': 'aspect-square', '4/3': 'aspect-[4/3]', '3/4': 'aspect-[3/4]', '21/9': 'aspect-[21/9]',
+};
+
+const Figure: React.FC<{ image: ImageBlock; className?: string }> = ({ image, className = '' }) => {
+  const aspect = image?.aspect ?? '16/9';
+  if (!image?.src) return null;
+  return (
+    <figure className={`min-w-0 ${className}`}>
+      <div className={`border border-white/10 bg-white/5 overflow-hidden ${ASPECT[aspect]}`}>
+        <img src={safeUrl(image.src)} alt={image.alt || image.caption || ''} loading="lazy" decoding="async"
+          className={`w-full ${aspect === 'auto' ? 'h-auto' : 'h-full object-cover'}`} />
+      </div>
+      {image.caption && <figcaption className="text-xs opacity-70 mt-3 leading-relaxed">{image.caption}</figcaption>}
+    </figure>
+  );
+};
+
+const Video: React.FC<{ url: string; label?: string }> = ({ url, label }) => {
+  const embed = embedUrl(url ?? '');
+  const frame = 'w-full aspect-video border border-white/10 bg-white/5';
+  if (embed) return <iframe src={embed} title={label || 'Video'} className={frame} loading="lazy" allowFullScreen allow="encrypted-media; picture-in-picture; fullscreen" />;
+  if (safeUrl(url)) return <video src={safeUrl(url)} className={frame} controls playsInline preload="metadata" />;
+  return (
+    <div className={`${frame} relative flex items-center justify-center`}>
+      <span className="absolute bottom-4 left-4 label opacity-60">{label}</span>
+      <span className="w-12 h-12 border-2 border-yellow-300 rounded-full flex items-center justify-center opacity-80">
+        <span className="border-y-[7px] border-y-transparent border-l-[10px] border-l-yellow-300 ml-1" />
+      </span>
+    </div>
+  );
+};
+
+/** Draws the body of an article ("post") or a project page ("project"). */
+export const Blocks: React.FC<{ blocks: Block[]; variant: 'post' | 'project' }> = ({ blocks, variant }) => {
+  const body = `leading-relaxed opacity-90 whitespace-pre-line break-words ${variant === 'post' ? 'text-base md:text-lg' : 'text-base md:text-xl max-w-3xl'}`;
+  return (
+    <div className={variant === 'post' ? 'space-y-7 md:space-y-10' : 'space-y-9 md:space-y-20'}>
+      {(blocks ?? []).map((b, i) => {
+        switch (b.type) {
+          case 'paragraph':
+            return <p key={i} className={body}><RichText text={b.text} /></p>;
+          case 'heading':
+            return b.level === 3
+              ? <h3 key={i} className="font-serif-italic text-2xl md:text-3xl pt-2 break-words">{b.text}</h3>
+              : <h2 key={i} className="font-serif-italic text-3xl md:text-5xl pt-4 break-words">{b.text}</h2>;
+          case 'quote':
+            return (
+              <blockquote key={i} className="border-l-2 border-yellow-300 pl-5 md:pl-8 py-1">
+                <p className="font-serif-italic text-2xl md:text-3xl leading-snug break-words">{b.text}</p>
+                {b.author && <cite className="block mt-3 text-xs uppercase tracking-widest opacity-70 not-italic">— {b.author}</cite>}
+              </blockquote>
+            );
+          case 'image':
+            return <Figure key={i} image={b.image} className={b.width === 'half' ? 'md:w-1/2' : ''} />;
+          case 'image-pair':
+            return <div key={i} className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-12">{(b.images ?? []).map((im, j) => <Figure key={j} image={im} />)}</div>;
+          case 'text-image':
+            return (
+              <div key={i} className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-12 items-center">
+                <Figure image={b.image} className={b.imagePosition === 'right' ? 'md:order-2' : ''} />
+                <p className={body}><RichText text={b.text} /></p>
+              </div>
+            );
+          case 'gallery':
+            return <div key={i} className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">{(b.images ?? []).map((im, j) => <Figure key={j} image={im} />)}</div>;
+          case 'video':
+            return <Video key={i} url={b.url} label={b.label} />;
+          case 'color-grid':
+            return <div key={i} className="grid grid-cols-3 gap-3">{(b.colors ?? []).map((c, j) => <div key={j} className="aspect-square border border-white/10" style={{ backgroundColor: c }} />)}</div>;
+          case 'pixel-art':
+            return (
+              <div key={i} className="grid grid-cols-2 gap-3 md:gap-8">
+                <div className="border border-white/10 aspect-square bg-white/5 flex items-center justify-center"><SunflowerPixelArt /></div>
+                <div className="border border-white/10 aspect-square bg-white/5 flex items-center justify-center"><ColorGridPixelArt /></div>
+              </div>
+            );
+          case 'flower-showcase':
+            return (
+              <div key={i} className="border border-white/10 aspect-[4/3] md:aspect-[16/9] flex items-center justify-center overflow-hidden" style={{ backgroundColor: b.color }}>
+                <PixelFlowerRenderer flowerType={b.flowerType || 'yellow'} className="w-1/3 h-1/2 animate-float" />
+              </div>
+            );
+          default:
+            return null;
+        }
+      })}
+    </div>
+  );
+};

@@ -1,340 +1,126 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api, formatDate, isConnected, useContent, usePageTitle } from '../lib/content';
+import { safeUrl } from '../lib/links';
+import { Post } from '../types';
+import { FloatingPixelIcon, renderCardImage } from './PixelArt';
 
-import { POSTS_DATA } from "../posts.data";
-import { renderCardImage } from "./PixelArt";
+const PER_PAGE = 6;
 
-
-const POSTS_PER_PAGE = 3;
-
-/**
- * PIXEL ART COMPONENTS
- */
-const SunflowerPixelArt = () => (
-  <svg viewBox="0 0 24 60" className="w-3/4 h-3/4 drop-shadow-2xl" style={{ imageRendering: 'pixelated', shapeRendering: 'crispEdges' }}>
-    <rect x="10" y="24" width="4" height="36" fill="#008000" />
-    <rect x="8" y="0" width="8" height="8" fill="#FFD700" />
-    <rect x="8" y="16" width="8" height="8" fill="#FFD700" />
-    <rect x="0" y="8" width="8" height="8" fill="#FFD700" />
-    <rect x="16" y="8" width="8" height="8" fill="#FFD700" />
-    <rect x="8" y="8" width="8" height="8" fill="#5C3317" />
-  </svg>
-);
-
-const FloatingPixelIcon = () => (
-  <svg viewBox="0 0 12 16" className="w-full h-full" style={{ imageRendering: 'pixelated', shapeRendering: 'crispEdges' }}>
-    <rect x="4" y="0" width="4" height="4" fill="#FFD700" />
-    <rect x="4" y="8" width="4" height="4" fill="#FFD700" />
-    <rect x="0" y="4" width="4" height="4" fill="#FFD700" />
-    <rect x="8" y="4" width="4" height="4" fill="#FFD700" />
-    <rect x="4" y="4" width="4" height="4" fill="#8B4513" />
-    <rect x="4" y="12" width="4" height="4" fill="#228B22" />
-  </svg>
-);
-
-const ColorGridPixelArt = () => (
-  <div className="grid grid-cols-3 gap-2 w-full h-full p-4">
-    <div className="bg-red-500"></div>
-    <div className="bg-yellow-400"></div>
-    <div className="bg-green-500"></div>
-    <div className="bg-blue-400"></div>
-    <div className="bg-white"></div>
-    <div className="bg-orange-500"></div>
-    <div className="bg-purple-500"></div>
-    <div className="bg-pink-500"></div>
-    <div className="bg-teal-500"></div>
-  </div>
-);
-
-const renderImage = (type: string) => {
-  if (type === 'sunflower') return <SunflowerPixelArt />;
-  if (type === 'grid') return <ColorGridPixelArt />;
-  return <SunflowerPixelArt />;
+const Newsletter: React.FC<{ text: string }> = ({ text }) => {
+  const [email, setEmail] = useState('');
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [error, setError] = useState('');
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState('busy'); setError('');
+    try {
+      await api('rpc/subscribe', { method: 'POST', body: JSON.stringify({ p_email: email }) });
+      setState('done');
+    } catch (err) { setState('idle'); setError(err instanceof TypeError ? 'Please check your connection and try again.' : (err as Error).message); }
+  };
+  return (
+    <div className="p-5 bg-white/5 border border-white/10 relative overflow-hidden">
+      <h2 className="label opacity-80 mb-2">Newsletter</h2>
+      <p className="text-sm font-bold leading-relaxed mb-4">{text}</p>
+      {state === 'done' ? <p role="status" className="text-sm text-yellow-300 font-bold">✓ Thanks for subscribing!</p> : (
+        <form onSubmit={submit} className="relative z-10">
+          <input type="email" required maxLength={200} aria-label="Email address" autoComplete="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)}
+            className="w-full bg-blue-900/50 border border-white/20 px-3 min-h-[44px] text-base lg:text-sm placeholder:text-white/60 mb-2 rounded-none" />
+          <button disabled={state === 'busy'} className="w-full min-h-[44px] bg-white text-blue-900 font-bold text-xs hover:bg-yellow-300 uppercase tracking-widest disabled:opacity-60">Subscribe</button>
+          {error && <p role="alert" className="text-xs mt-2 text-yellow-300">{error}</p>}
+        </form>
+      )}
+      <div className="absolute -right-3 -bottom-3 w-12 h-12 opacity-20" aria-hidden><FloatingPixelIcon /></div>
+    </div>
+  );
 };
 
-/**
- * SIDEBAR — categories now filter, recent posts link to actual articles
- */
-interface SidebarProps {
-  categories: { name: string; count: number }[];
-  activeCategory: string | null;
-  onCategorySelect: (cat: string | null) => void;
-  recentPosts: typeof POSTS_DATA;
-}
+const ArticleCard: React.FC<{ post: Post }> = ({ post }) => (
+  <Link to={`/archive/${post.slug}`} className="grid grid-cols-1 sm:grid-cols-12 gap-5 md:gap-8 group border-b border-white/10 pb-10 md:pb-14 last:border-b-0">
+    <div className="sm:col-span-4 aspect-[16/10] sm:aspect-square relative overflow-hidden bg-white/5 border border-white/10">
+      {safeUrl(post.cover_url)
+        ? <img src={safeUrl(post.cover_url)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        : <div className="absolute inset-0 flex items-center justify-center p-4 md:p-8 transition-transform duration-700 group-hover:scale-105">{renderCardImage(post.card_art)}</div>}
+    </div>
+    <div className="sm:col-span-8 min-w-0 flex flex-col justify-center">
+      <div className="flex flex-wrap items-center gap-3 mb-3 text-xs font-bold uppercase tracking-wider">
+        {post.category && <span className="bg-white/10 px-2 py-1">{post.category}</span>}
+        <span className="opacity-80">{formatDate(post.published_at)}</span>
+      </div>
+      <h2 className="font-serif-italic text-3xl md:text-5xl mb-3 md:mb-5 group-hover:text-yellow-300 transition-colors leading-tight break-words">{post.title}</h2>
+      <p className="text-sm md:text-base leading-relaxed opacity-85 mb-4 md:mb-6 max-w-xl">{post.description}</p>
+      <span className="label underline underline-offset-8 decoration-yellow-300/60 group-hover:text-yellow-300">Read article →</span>
+    </div>
+  </Link>
+);
 
-const Sidebar: React.FC<SidebarProps> = ({ categories, activeCategory, onCategorySelect, recentPosts }) => {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+const ArchiveView: React.FC = () => {
+  const { posts, settings } = useContent();
+  const { archive } = settings;
+  const [category, setCategory] = useState('');
+  const [page, setPage] = useState(1);
+  usePageTitle('Archive');
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    // TODO: wire this to a real service (Mailchimp, Buttondown, ConvertKit, etc.)
-    setSubscribed(true);
-    setEmail('');
-    setTimeout(() => setSubscribed(false), 3000);
-  };
+  const categories = useMemo(() => {
+    const m = new Map<string, number>();
+    posts.forEach((p) => p.category && m.set(p.category, (m.get(p.category) ?? 0) + 1));
+    return [['', posts.length] as const, ...m];
+  }, [posts]);
+  const filtered = category ? posts.filter((p) => p.category === category) : posts;
+  const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const current = Math.min(page, pages);
+  const go = (n: number) => { setPage(n); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   return (
-    <aside className="w-full lg:w-64 flex-shrink-0 space-y-12">
-      {/* CATEGORIES */}
-      <div>
-        <h3 className="text-xs font-bold tracking-[0.3em] uppercase opacity-50 mb-6 flex items-center gap-2">
-          <span className="w-2 h-2 bg-yellow-400 block"></span> CATEGORIES
-        </h3>
-        <ul className="space-y-4 text-xs font-bold font-mono">
-          <li>
-            <button
-              onClick={() => onCategorySelect(null)}
-              className={`flex justify-between items-center w-full group transition-colors ${
-                activeCategory === null ? 'text-yellow-300' : 'hover:text-yellow-300'
-              }`}
-            >
-              <span>ALL</span>
-              <span className="opacity-50 group-hover:opacity-100">{POSTS_DATA.length.toString().padStart(2, '0')}</span>
-            </button>
-          </li>
-          {categories.map((cat) => (
-            <li key={cat.name}>
-              <button
-                onClick={() => onCategorySelect(cat.name)}
-                className={`flex justify-between items-center w-full group transition-colors ${
-                  activeCategory === cat.name ? 'text-yellow-300' : 'hover:text-yellow-300'
-                }`}
-              >
-                <span>{cat.name}</span>
-                <span className="opacity-50 group-hover:opacity-100">{cat.count.toString().padStart(2, '0')}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <main className="relative z-10 pt-24 md:pt-32 pb-20 md:pb-40 px-5 md:px-12 max-w-7xl mx-auto">
+      <header className="mb-8 md:mb-16">
+        <h1 className="font-serif-italic text-7xl md:text-[8vw] leading-none mb-4">{archive.heading}</h1>
+        <p className="label opacity-80 flex flex-wrap items-center gap-x-4 gap-y-1"><span>{archive.left}</span><span className="h-px w-8 md:w-20 bg-white" /><span>{archive.right}</span></p>
+      </header>
 
-      {/* RECENT POSTS */}
-      <div>
-        <h3 className="text-xs font-bold tracking-[0.3em] uppercase opacity-50 mb-6 flex items-center gap-2">
-          <span className="w-2 h-2 bg-red-500 block"></span> RECENT POSTS
-        </h3>
-        <div className="space-y-6">
-          {recentPosts.map((post) => (
-            <Link key={post.slug} to={`/archive/${post.slug}`} className="block group">
-              <div className="text-[10px] opacity-50 mb-1 font-mono">{post.date}</div>
-              <div className="text-xs font-bold group-hover:text-yellow-300 transition-colors leading-relaxed font-mono uppercase">
-                {post.title}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* NEWSLETTER */}
-      <div className="p-6 bg-white/5 border border-white/10 relative overflow-hidden backdrop-blur-md">
-        <div className="relative z-10">
-          <div className="text-[10px] font-bold tracking-widest opacity-60 mb-2 font-mono">NEWSLETTER</div>
-          <div className="text-xs font-bold leading-relaxed mb-4 font-mono">GET MONTHLY UPDATES ON MY PIXEL JOURNEY</div>
-          {subscribed ? (
-            <div className="text-[10px] text-yellow-300 font-bold uppercase tracking-widest animate-fade-in">
-              ✓ Thanks for subscribing!
-            </div>
-          ) : (
-            <form onSubmit={handleSubscribe}>
-              <input
-                type="email"
-                placeholder="EMAIL ADDRESS"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-blue-900/50 border border-white/10 p-2 text-[10px] focus:outline-none focus:border-yellow-400 placeholder:opacity-50 mb-2 font-mono"
-              />
-              <button
-                type="submit"
-                className="w-full bg-white text-blue-900 font-bold text-[10px] py-2 hover:bg-yellow-300 transition-colors uppercase tracking-widest"
-              >
-                Subscribe
-              </button>
-            </form>
+      <div className="flex flex-col lg:flex-row-reverse lg:justify-end gap-10 lg:gap-20">
+        <div className="flex-1 min-w-0">
+          <div className="lg:hidden flex gap-2 mb-8 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0" role="group" aria-label="Filter articles">
+            {categories.map(([name, n]) => (
+              <button key={name} type="button" aria-pressed={category === name} onClick={() => { setCategory(name); setPage(1); }}
+                className={`shrink-0 min-h-[44px] px-4 text-xs font-bold uppercase tracking-wider border ${category === name ? 'bg-yellow-300 border-yellow-300 text-blue-900' : 'border-white/25'}`}>{name || 'All'} {n}</button>
+            ))}
+          </div>
+          {filtered.length === 0
+            ? <p className="py-16 opacity-80">No articles here yet.</p>
+            : <div className="space-y-10 md:space-y-14">{filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE).map((p) => <ArticleCard key={p.slug} post={p} />)}</div>}
+          {pages > 1 && (
+            <nav className="flex items-center justify-between sm:justify-start gap-6 pt-6 label" aria-label="Pages">
+              <button type="button" onClick={() => go(current - 1)} disabled={current === 1} className="min-h-[44px] disabled:opacity-40">← Prev</button>
+              <span>{current} / {pages}</span>
+              <button type="button" onClick={() => go(current + 1)} disabled={current === pages} className="min-h-[44px] disabled:opacity-40">Next →</button>
+            </nav>
           )}
         </div>
-        <div className="absolute -right-4 -bottom-4 w-12 h-12 opacity-20 animate-float">
-          <FloatingPixelIcon />
-        </div>
-      </div>
-    </aside>
-  );
-};
 
-/**
- * ARTICLE CARD — now the entire card is clickable
- */
-interface ArticleCardProps {
-  post: typeof POSTS_DATA[number];
-}
-
-const ArticleCard: React.FC<ArticleCardProps> = ({ post }) => {
-  return (
-    <Link
-      to={`/archive/${post.slug}`}
-      onClick={() => window.scrollTo({ top: 0 })}
-      className="grid grid-cols-1 md:grid-cols-12 gap-8 group cursor-pointer animate-fade-in border-b border-white/5 pb-16 last:border-b-0 hover:bg-white/[0.02] transition-colors -mx-4 px-4 py-4"
-    >
-      <div className="md:col-span-4 overflow-hidden bg-white/5 aspect-square relative border border-white/10">
-        <div className="absolute inset-0 flex items-center justify-center p-8 transition-transform duration-700 group-hover:scale-105">
-          {renderImage(post.imageType)}
-        </div>
-      </div>
-      <div className="md:col-span-8 flex flex-col justify-center">
-        <div className="flex items-center gap-4 mb-4">
-          <span className="text-[10px] font-bold tracking-widest bg-white/10 px-2 py-0.5 font-mono uppercase">
-            {post.category}
-          </span>
-          <span className="text-[10px] font-bold tracking-widest opacity-50 font-mono uppercase">
-            {post.date}
-          </span>
-        </div>
-        <h2 className="text-3xl md:text-5xl font-serif-italic mb-6 group-hover:text-yellow-300 transition-colors leading-tight">
-          {post.title}
-        </h2>
-        <p className="text-sm md:text-base leading-relaxed opacity-60 mb-8 max-w-xl font-mono">
-          {post.description}
-        </p>
-        <span className="text-[10px] font-bold tracking-[0.3em] border-b border-yellow-300/50 w-fit pb-1 group-hover:text-yellow-300 group-hover:border-yellow-300 transition-all uppercase">
-          Read Article →
-        </span>
-      </div>
-    </Link>
-  );
-};
-
-/**
- * MAIN ARCHIVE VIEW
- */
-const ArchiveView = () => {
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-
-  // Compute category list with counts from the data
-  const categories = useMemo(() => {
-    const counts: Record<string, number> = {};
-    POSTS_DATA.forEach((p) => {
-      counts[p.category] = (counts[p.category] || 0) + 1;
-    });
-    return Object.entries(counts).map(([name, count]) => ({ name, count }));
-  }, []);
-
-  // Filter posts by category
-  const filteredPosts = useMemo(() => {
-    if (!activeCategory) return POSTS_DATA;
-    return POSTS_DATA.filter((p) => p.category === activeCategory);
-  }, [activeCategory]);
-
-  // Reset page when category changes
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [activeCategory]);
-
-  // Pagination math
-  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / POSTS_PER_PAGE));
-  const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-  const paginatedPosts = filteredPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
-
-  // Recent posts = newest 3 (regardless of filter)
-  const recentPosts = POSTS_DATA.slice(0, 3);
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  return (
-    <main className="relative z-10 pt-32 pb-40 px-6 md:px-12 max-w-7xl mx-auto">
-      <div className="flex flex-col lg:flex-row gap-20">
-        <Sidebar
-          categories={categories}
-          activeCategory={activeCategory}
-          onCategorySelect={setActiveCategory}
-          recentPosts={recentPosts}
-        />
-
-        <div className="flex-1 space-y-24">
-          <header className="mb-20">
-            <h1 className="text-[10vw] md:text-[8vw] leading-none mb-4 font-serif-italic">archive</h1>
-            <div className="flex items-center gap-4 text-[10px] font-bold tracking-[0.3em] opacity-50 uppercase font-mono">
-              <span>EXPLORATIONS</span>
-              <div className="h-[1px] w-20 bg-white"></div>
-              <span>THOUGHTS & PROCESS</span>
-            </div>
-            {activeCategory && (
-              <div className="mt-6 flex items-center gap-3 animate-fade-in">
-                <span className="text-[10px] font-bold text-yellow-300 tracking-[0.2em] uppercase">
-                  Filtering: {activeCategory}
-                </span>
-                <button
-                  onClick={() => setActiveCategory(null)}
-                  className="text-[8px] font-bold underline opacity-60 hover:opacity-100 uppercase tracking-widest"
-                >
-                  Clear ✕
-                </button>
-              </div>
-            )}
-          </header>
-
-          {/* ARTICLE LIST */}
-          {paginatedPosts.length === 0 ? (
-            <div className="text-center text-xs tracking-[0.3em] opacity-50 uppercase py-20">
-              No posts found in this category.
-            </div>
-          ) : (
-            <div className="space-y-0">
-              {paginatedPosts.map((post) => (
-                <ArticleCard key={post.slug} post={post} />
+        <aside className="lg:w-64 shrink-0 space-y-12">
+          <div className="hidden lg:block">
+            <h2 className="label opacity-80 mb-5 flex items-center gap-2"><span className="w-2 h-2 bg-yellow-400" />Categories</h2>
+            <ul className="text-sm font-bold">
+              {categories.map(([name, n]) => (
+                <li key={name}><button type="button" aria-pressed={category === name} onClick={() => { setCategory(name); setPage(1); }}
+                  className={`flex justify-between w-full py-2 uppercase text-left hover:text-yellow-300 ${category === name ? 'text-yellow-300' : ''}`}><span>{name || 'All'}</span><span className="opacity-70">{String(n).padStart(2, '0')}</span></button></li>
+              ))}
+            </ul>
+          </div>
+          <div className="hidden lg:block">
+            <h2 className="label opacity-80 mb-5 flex items-center gap-2"><span className="w-2 h-2 bg-red-500" />Recent posts</h2>
+            <div className="space-y-5">
+              {posts.slice(0, 3).map((p) => (
+                <Link key={p.slug} to={`/archive/${p.slug}`} className="block hover:text-yellow-300">
+                  <span className="text-xs opacity-70 block mb-1">{formatDate(p.published_at)}</span><span className="text-sm font-bold leading-relaxed">{p.title}</span>
+                </Link>
               ))}
             </div>
-          )}
-
-          {/* PAGINATION — only shown when there's more than one page */}
-          {totalPages > 1 && (
-            <div className="flex items-center gap-8 pt-12">
-              <button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-                className={`text-[10px] font-bold tracking-widest uppercase transition-colors ${
-                  currentPage === 1
-                    ? 'opacity-30 cursor-not-allowed'
-                    : 'opacity-100 hover:text-yellow-300'
-                }`}
-              >
-                ← Prev
-              </button>
-
-              <div className="flex gap-6">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => handlePageChange(page)}
-                    className={`text-[10px] font-bold font-mono transition-colors ${
-                      currentPage === page
-                        ? 'text-yellow-300 border-b border-yellow-300 pb-1'
-                        : 'opacity-50 hover:opacity-100'
-                    }`}
-                  >
-                    {page.toString().padStart(2, '0')}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                className={`text-[10px] font-bold tracking-widest uppercase transition-colors ${
-                  currentPage === totalPages
-                    ? 'opacity-30 cursor-not-allowed'
-                    : 'opacity-100 hover:text-yellow-300'
-                }`}
-              >
-                Next →
-              </button>
-            </div>
-          )}
-        </div>
+          </div>
+          {isConnected && archive.showNewsletter && <Newsletter text={archive.newsletter} />}
+        </aside>
       </div>
     </main>
   );

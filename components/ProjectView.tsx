@@ -1,150 +1,54 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
-import { useMemo } from "react";
-import { WORKS_DATA } from "../projects.data";
-import { BlockRenderer } from "./ContentBlocks";
-import { PixelFlower } from "./PixelFlower";
-import { PixelFlowerRenderer } from "./PixelFlowerRenderer";
+import React from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useContent, usePageTitle } from '../lib/content';
+import { Project } from '../types';
+import { Blocks } from './Blocks';
+import NotFound from './NotFound';
+import { PixelFlowerRenderer } from './PixelFlowerRenderer';
 
-
-
-const PixelTrafficLight: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <svg viewBox="0 0 12 16" className={`w-full h-full ${className}`} style={{ imageRendering: 'pixelated', shapeRendering: 'crispEdges' }}>
-    <rect x="4" y="0" width="4" height="4" fill="#FF3333"></rect>
-    <rect x="4" y="4" width="4" height="4" fill="#FFD700"></rect>
-    <rect x="4" y="8" width="4" height="4" fill="#228B22"></rect>
-  </svg>
+export const ProjectBody: React.FC<{ project: Project }> = ({ project }) => (
+  <>
+    <header className="mb-12 md:mb-20">
+      <div className="flex items-center gap-4 mb-5">
+        {project.flower_type && <PixelFlowerRenderer flowerType={project.flower_type} className="w-10 h-10 animate-float" />}
+        <span className="label text-yellow-300">{[project.category, project.year].filter(Boolean).join(' • ')}</span>
+      </div>
+      <h1 className="font-serif-italic text-[clamp(2.75rem,13vw,9rem)] leading-[0.95] tracking-tighter mb-8 md:mb-12 break-words">{project.title}</h1>
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 border-t border-white/10 pt-8 md:pt-12">
+        <p className="md:col-span-7 text-base md:text-xl leading-relaxed opacity-95 whitespace-pre-line">{project.intro}</p>
+        <dl className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+          {project.role && <div><dt className="label text-yellow-300 mb-2">Role</dt><dd>{project.role}</dd></div>}
+          {project.tech && <div><dt className="label text-yellow-300 mb-2">Tech</dt><dd>{project.tech}</dd></div>}
+        </dl>
+      </div>
+    </header>
+    <Blocks blocks={project.content} variant="project" />
+  </>
 );
 
-
-const ProjectView = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const project = useMemo(() => WORKS_DATA.find((w) => w.id === id), [id]);
-
-  if (!project) {
-    return (
-      <div className="min-h-screen flex items-center justify-center font-mono">
-        <div className="text-center">
-          <h2 className="text-4xl mb-4">Project Not Found</h2>
-          <Link to="/" className="text-yellow-300 underline">Return Home</Link>
-        </div>
-      </div>
-    );
-  }
-
-  const currentIndex = WORKS_DATA.findIndex((w) => w.id === id);
-  const nextProject = WORKS_DATA[(currentIndex + 1) % WORKS_DATA.length];
-  const prevProject = WORKS_DATA[(currentIndex - 1 + WORKS_DATA.length) % WORKS_DATA.length];
-
-  const goHomeToWorks = () => {
-    navigate("/");
-    setTimeout(() => {
-      document.getElementById("works")?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
-  };
+const ProjectView: React.FC = () => {
+  const { projects } = useContent();
+  const { slug } = useParams();
+  const i = projects.findIndex((p) => p.slug === slug);
+  const project = projects[i];
+  usePageTitle(project?.title ?? 'Project not found');
+  if (!project) return <NotFound what="Project" to="/#works" back="Back to works" />;
+  const next = projects[(i + 1) % projects.length];
+  const prev = projects[(i - 1 + projects.length) % projects.length];
 
   return (
-    <main className="relative z-10 px-6 md:px-12 py-32 max-w-7xl mx-auto">
-      <button
-        onClick={goHomeToWorks}
-        className="group flex items-center gap-3 text-[10px] font-bold tracking-[0.3em] uppercase opacity-70 hover:opacity-100 hover:text-yellow-300 transition-all mb-12"
-      >
-        <span className="inline-block transition-transform group-hover:-translate-x-1">←</span>
-        Back to Works
-      </button>
-
-      <header className="mb-20">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="w-10 h-10 animate-float">
-{project.flowerType && (
-  <PixelFlowerRenderer flowerType={project.flowerType} className="w-10 h-10" />
-)}          </div>
-          <span className="text-xs font-bold tracking-[0.3em] text-yellow-300 uppercase">
-            {project.category} • {project.year}
-          </span>
-        </div>
-
-        <h1 className="text-7xl md:text-[10vw] leading-[0.9] tracking-tighter mb-12 font-serif-italic">
-          {project.title}
-        </h1>
-
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-start border-t border-white/10 pt-12">
-          <div className="md:col-span-5">
-            <p className="text-lg md:text-xl leading-relaxed opacity-90 font-mono">
-              {project.intro}
-            </p>
-          </div>
-          <div className="md:col-span-7 grid grid-cols-2 gap-8 text-[10px] font-bold uppercase tracking-[0.3em]">
-            <div>
-              <div className="text-yellow-300 opacity-50 mb-3">Role</div>
-              <div>{project.role}</div>
-            </div>
-            <div>
-              <div className="text-yellow-300 opacity-50 mb-3">Tech</div>
-              <div>{project.tech}</div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-{/* This is your CMS body — order/type of blocks comes entirely from projects.data.ts */}
-<section className="mb-32">
-  <BlockRenderer blocks={project.content} />
-</section>
-
-<section className="border-t border-white/10 pt-16 mb-24">
-  <div className="flex flex-col md:flex-row justify-between items-center gap-12">
-    <button
-      onClick={() => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        navigate(`/project/${prevProject.id}`);
-      }}
-      className="group text-left flex-1"
-    >
-      <span className="text-[10px] font-bold tracking-widest opacity-50 block mb-4 uppercase">
-        Previous Project
-      </span>
-
-      <h3 className="text-4xl md:text-5xl font-serif-italic group-hover:text-yellow-300 transition-colors">
-        {prevProject.title}
-      </h3>
-    </button>
-
-    <div className="hidden md:block w-px h-24 bg-white/10"></div>
-
-    <button
-      onClick={() => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        navigate(`/project/${nextProject.id}`);
-      }}
-      className="group text-right flex-1"
-    >
-      <span className="text-[10px] font-bold tracking-widest opacity-50 block mb-4 uppercase">
-        Next Project
-      </span>
-
-      <h3 className="text-4xl md:text-5xl font-serif-italic group-hover:text-yellow-300 transition-colors">
-        {nextProject.title}
-      </h3>
-    </button>
-  </div>
-
-  {/* Back to Home */}
-  <div className="mt-20 pt-12 border-t border-white/10 flex flex-col items-center">
-    <div className="w-12 h-12 mb-6 pixel-art">
-      <PixelTrafficLight />
-    </div>
-
-    <Link
-      to="/"
-      className="text-xs font-bold tracking-widest hover:text-yellow-300 transition-colors"
-    >
-      BACK TO HOME
-    </Link>
-  </div>
-</section>
-
-</main>
+    <main className="relative z-10 px-5 md:px-12 pt-24 md:pt-32 pb-16 max-w-7xl mx-auto">
+      <Link to="/#works" className="label inline-flex items-center gap-3 min-h-[44px] mb-6 md:mb-10 opacity-90 hover:text-yellow-300">← Back to works</Link>
+      <ProjectBody project={project} />
+      {projects.length > 1 && (
+        <nav className="border-t border-white/10 pt-8 md:pt-16 mt-16 md:mt-28 grid grid-cols-1 sm:grid-cols-2 gap-8" aria-label="More projects">
+          <Link to={`/project/${prev.slug}`} className="group min-w-0"><span className="label opacity-70 block mb-2">Previous project</span>
+            <span className="font-serif-italic text-3xl md:text-5xl group-hover:text-yellow-300">{prev.title}</span></Link>
+          <Link to={`/project/${next.slug}`} className="group min-w-0 sm:text-right"><span className="label opacity-70 block mb-2">Next project</span>
+            <span className="font-serif-italic text-3xl md:text-5xl group-hover:text-yellow-300">{next.title}</span></Link>
+        </nav>
+      )}
+    </main>
   );
 };
 

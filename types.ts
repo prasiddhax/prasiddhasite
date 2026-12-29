@@ -1,49 +1,69 @@
+export type Aspect = 'auto' | '16/9' | '1/1' | '4/3' | '3/4' | '21/9';
 
-export interface MousePosition {
-  x: number;
-  y: number;
+export interface ImageBlock {
+  src: string;
+  alt?: string;
+  caption?: string;
+  aspect?: Aspect;
+}
+
+/** Everything an article or a project page can be built from. */
+export type Block =
+  | { type: 'paragraph'; text: string }
+  | { type: 'heading'; level: 2 | 3; text: string }
+  | { type: 'quote'; text: string; author?: string }
+  | { type: 'image'; image: ImageBlock; width?: 'full' | 'half' }
+  | { type: 'image-pair'; images: ImageBlock[] }
+  | { type: 'text-image'; text: string; image: ImageBlock; imagePosition: 'left' | 'right' }
+  | { type: 'gallery'; images: ImageBlock[] }
+  | { type: 'video'; url: string; label?: string }
+  | { type: 'color-grid'; colors: string[] }
+  | { type: 'pixel-art' }
+  | { type: 'flower-showcase'; flowerType: string; color: string };
+
+export interface Post {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  author_name: string;
+  cover_url: string;
+  card_art: 'sunflower' | 'grid';
+  published_at: string | null;
+  blocks: Block[];
 }
 
 export interface Project {
-  id: string;
+  slug: string;
   title: string;
-  category: WorkCategory;
+  category: string;
   year: string;
-  flowerType?: string; // now optional
-  offsetTop: boolean;
-  thumbnail: string; // NEW — card background image
   intro: string;
   role: string;
   tech: string;
-  bgClass: string;
-  content: ContentBlock[];
+  thumbnail: string;
+  flower_type: string;
+  offset_top: boolean;
+  sort_order: number;
+  content: Block[];
 }
 
-
-export enum WorkCategory {
-  ALL = 'ALL',
-  DIGITAL = 'DIGITAL ILLUSTRATION',
-  GAME = '3D/GAME ASSETS',
-  MOTION = 'MOTION'
-}
-
-
-export type BlogBlock =
-  | { type: "paragraph"; text: string }
-  | { type: "heading"; level: 2 | 3; text: string }
-  | { type: "quote"; text: string; author?: string }
-  | { type: "video_hero"; label: string }
-  | { type: "color_grid"; colors: string[] }
-  | { type: "two_column_pixel_svgs" }
-  | { type: "image"; src: string; alt?: string; aspect?: "16/9" | "1/1" | "4/3" }; // room to grow
-
-export interface BlogPost {
-  slug: string;
-  category: string;
-  date: string;
-  title: string;
-  description: string;   // used for card preview + SEO meta
-  author: string;
-  imageType: "sunflower" | "grid"; // card thumbnail icon
-  blocks: BlogBlock[];    // full article body, ordered
+export interface Settings {
+  seo: { title: string; description: string };
+  hero: { left: string; right: string; topLabel: string; bottomLabel: string };
+  about: {
+    photo: string; heading: string; body: string; coordinates: string; place: string;
+    cvUrl: string; columns: { title: string; items: string }[];
+  };
+  journey: { heading: string; items: { year: string; title: string; link: string; description: string }[] };
+  works: { heading: string; note: string };
+  marquee: { phrases: string[] };
+  contact: {
+    heading: string; body: string; available: boolean; statusText: string;
+    replyNote: string; email: string;
+  };
+  socials: { links: { label: string; short: string; url: string }[] };
+  archive: { heading: string; left: string; right: string; newsletter: string; showNewsletter: boolean };
+  footer: { name: string };
+  privacy: { updated: string; sections: { title: string; body: string }[] };
 }
