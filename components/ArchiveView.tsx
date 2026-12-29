@@ -20,15 +20,15 @@ const Newsletter: React.FC<{ text: string }> = ({ text }) => {
     } catch (err) { setState('idle'); setError(err instanceof TypeError ? 'Please check your connection and try again.' : (err as Error).message); }
   };
   return (
-    <div className="p-5 bg-white/5 border border-white/10 relative overflow-hidden">
+    <div className="p-5 bg-card border border-line relative overflow-hidden">
       <h2 className="label opacity-80 mb-2">Newsletter</h2>
       <p className="text-sm font-bold leading-relaxed mb-4">{text}</p>
-      {state === 'done' ? <p role="status" className="text-sm text-yellow-300 font-bold">✓ Thanks for subscribing!</p> : (
+      {state === 'done' ? <p role="status" className="text-sm text-accent font-bold">✓ Thanks for subscribing!</p> : (
         <form onSubmit={submit} className="relative z-10">
           <input type="email" required maxLength={200} aria-label="Email address" autoComplete="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-blue-900/50 border border-white/20 px-3 min-h-[44px] text-base lg:text-sm placeholder:text-white/60 mb-2 rounded-none" />
-          <button disabled={state === 'busy'} className="w-full min-h-[44px] bg-white text-blue-900 font-bold text-xs hover:bg-yellow-300 uppercase tracking-widest disabled:opacity-60">Subscribe</button>
-          {error && <p role="alert" className="text-xs mt-2 text-yellow-300">{error}</p>}
+            className="w-full bg-tile border border-line px-3 min-h-[44px] text-base lg:text-sm placeholder:text-ink/60 mb-2 rounded-none" />
+          <button disabled={state === 'busy'} className="w-full min-h-[44px] bg-ink text-page font-bold text-xs hover:bg-button hover:text-onbutton uppercase tracking-widest disabled:opacity-60">Subscribe</button>
+          {error && <p role="alert" className="text-xs mt-2 text-accent">{error}</p>}
         </form>
       )}
       <div className="absolute -right-3 -bottom-3 w-12 h-12 opacity-20" aria-hidden><FloatingPixelIcon /></div>
@@ -37,20 +37,20 @@ const Newsletter: React.FC<{ text: string }> = ({ text }) => {
 };
 
 const ArticleCard: React.FC<{ post: Post }> = ({ post }) => (
-  <Link to={`/archive/${post.slug}`} className="grid grid-cols-1 sm:grid-cols-12 gap-5 md:gap-8 group border-b border-white/10 pb-10 md:pb-14 last:border-b-0">
-    <div className="sm:col-span-4 aspect-[16/10] sm:aspect-square relative overflow-hidden bg-white/5 border border-white/10">
+  <Link to={`/archive/${post.slug}`} className="grid grid-cols-1 sm:grid-cols-12 gap-5 md:gap-8 group border-b border-line pb-10 md:pb-14 last:border-b-0">
+    <div className="sm:col-span-4 aspect-[16/10] sm:aspect-square relative overflow-hidden bg-card border border-line">
       {safeUrl(post.cover_url)
         ? <img src={safeUrl(post.cover_url)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
         : <div className="absolute inset-0 flex items-center justify-center p-4 md:p-8 transition-transform duration-700 group-hover:scale-105">{renderCardImage(post.card_art)}</div>}
     </div>
     <div className="sm:col-span-8 min-w-0 flex flex-col justify-center">
       <div className="flex flex-wrap items-center gap-3 mb-3 text-xs font-bold uppercase tracking-wider">
-        {post.category && <span className="bg-white/10 px-2 py-1">{post.category}</span>}
+        {post.category && <span className="bg-ink/10 px-2 py-1">{post.category}</span>}
         <span className="opacity-80">{formatDate(post.published_at)}</span>
       </div>
-      <h2 className="font-serif-italic text-3xl md:text-5xl mb-3 md:mb-5 group-hover:text-yellow-300 transition-colors leading-tight break-words">{post.title}</h2>
+      <h2 className="font-serif-italic text-3xl md:text-5xl mb-3 md:mb-5 group-hover:text-accent transition-colors leading-tight break-words">{post.title}</h2>
       <p className="text-sm md:text-base leading-relaxed opacity-85 mb-4 md:mb-6 max-w-xl">{post.description}</p>
-      <span className="label underline underline-offset-8 decoration-yellow-300/60 group-hover:text-yellow-300">Read article →</span>
+      <span className="label underline underline-offset-8 decoration-accent/60 group-hover:text-accent">Read article →</span>
     </div>
   </Link>
 );
@@ -76,7 +76,7 @@ const ArchiveView: React.FC = () => {
     <main className="relative z-10 pt-24 md:pt-32 pb-20 md:pb-40 px-5 md:px-12 max-w-7xl mx-auto">
       <header className="mb-8 md:mb-16">
         <h1 className="font-serif-italic text-7xl md:text-[8vw] leading-none mb-4">{archive.heading}</h1>
-        <p className="label opacity-80 flex flex-wrap items-center gap-x-4 gap-y-1"><span>{archive.left}</span><span className="h-px w-8 md:w-20 bg-white" /><span>{archive.right}</span></p>
+        <p className="label opacity-80 flex flex-wrap items-center gap-x-4 gap-y-1"><span>{archive.left}</span><span className="h-px w-8 md:w-20 bg-ink" /><span>{archive.right}</span></p>
       </header>
 
       <div className="flex flex-col lg:flex-row-reverse lg:justify-end gap-10 lg:gap-20">
@@ -84,7 +84,7 @@ const ArchiveView: React.FC = () => {
           <div className="lg:hidden flex gap-2 mb-8 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0" role="group" aria-label="Filter articles">
             {categories.map(([name, n]) => (
               <button key={name} type="button" aria-pressed={category === name} onClick={() => { setCategory(name); setPage(1); }}
-                className={`shrink-0 min-h-[44px] px-4 text-xs font-bold uppercase tracking-wider border ${category === name ? 'bg-yellow-300 border-yellow-300 text-blue-900' : 'border-white/25'}`}>{name || 'All'} {n}</button>
+                className={`shrink-0 min-h-[44px] px-4 text-xs font-bold uppercase tracking-wider border ${category === name ? 'bg-button border-button text-onbutton' : 'border-ink/25'}`}>{name || 'All'} {n}</button>
             ))}
           </div>
           {filtered.length === 0
@@ -101,11 +101,11 @@ const ArchiveView: React.FC = () => {
 
         <aside className="lg:w-64 shrink-0 space-y-12">
           <div className="hidden lg:block">
-            <h2 className="label opacity-80 mb-5 flex items-center gap-2"><span className="w-2 h-2 bg-yellow-400" />Categories</h2>
+            <h2 className="label opacity-80 mb-5 flex items-center gap-2"><span className="w-2 h-2 bg-marker" />Categories</h2>
             <ul className="text-sm font-bold">
               {categories.map(([name, n]) => (
                 <li key={name}><button type="button" aria-pressed={category === name} onClick={() => { setCategory(name); setPage(1); }}
-                  className={`flex justify-between w-full py-2 uppercase text-left hover:text-yellow-300 ${category === name ? 'text-yellow-300' : ''}`}><span>{name || 'All'}</span><span className="opacity-70">{String(n).padStart(2, '0')}</span></button></li>
+                  className={`flex justify-between w-full py-2 uppercase text-left hover:text-accent ${category === name ? 'text-accent' : ''}`}><span>{name || 'All'}</span><span className="opacity-90">{String(n).padStart(2, '0')}</span></button></li>
               ))}
             </ul>
           </div>
@@ -113,7 +113,7 @@ const ArchiveView: React.FC = () => {
             <h2 className="label opacity-80 mb-5 flex items-center gap-2"><span className="w-2 h-2 bg-red-500" />Recent posts</h2>
             <div className="space-y-5">
               {posts.slice(0, 3).map((p) => (
-                <Link key={p.slug} to={`/archive/${p.slug}`} className="block hover:text-yellow-300">
+                <Link key={p.slug} to={`/archive/${p.slug}`} className="block hover:text-accent">
                   <span className="text-xs opacity-70 block mb-1">{formatDate(p.published_at)}</span><span className="text-sm font-bold leading-relaxed">{p.title}</span>
                 </Link>
               ))}

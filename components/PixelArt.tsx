@@ -1,6 +1,6 @@
 export const SunflowerPixelArt = () => (
-  <svg viewBox="0 0 24 60" className="w-3/4 h-3/4 drop-shadow-2xl" style={{ imageRendering: "pixelated", shapeRendering: "crispEdges" }}>
-    <rect x="10" y="24" width="4" height="36" fill="#008000" />
+  <svg viewBox="0 0 24 60" className="w-3/4 h-3/4" style={{ imageRendering: "pixelated", shapeRendering: "crispEdges" }}>
+    <rect x="10" y="24" width="4" height="36" fill="rgb(var(--stem))" />
     <rect x="8" y="0" width="8" height="8" fill="#FFD700" />
     <rect x="8" y="16" width="8" height="8" fill="#FFD700" />
     <rect x="0" y="8" width="8" height="8" fill="#FFD700" />

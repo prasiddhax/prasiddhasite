@@ -20,12 +20,12 @@ export const PixelFlower: React.FC<PixelFlowerProps> = ({
     return (
       <svg viewBox="0 0 24 60" className={`pixel-art overflow-visible ${className}`} preserveAspectRatio="xMidYMax">
         {/* Stem */}
-        <rect x="10" y="24" width="4" height="36" fill="#008000" />
+        <rect x="10" y="24" width="4" height="36" fill="rgb(var(--stem))" />
         {/* Leaves */}
-        <rect x="6" y="44" width="4" height="4" fill="#006400" />
-        <rect x="2" y="40" width="4" height="4" fill="#006400" />
-        <rect x="14" y="36" width="4" height="4" fill="#006400" />
-        <rect x="18" y="32" width="4" height="4" fill="#006400" />
+        <rect x="6" y="44" width="4" height="4" fill="rgb(var(--leaf))" />
+        <rect x="2" y="40" width="4" height="4" fill="rgb(var(--leaf))" />
+        <rect x="14" y="36" width="4" height="4" fill="rgb(var(--leaf))" />
+        <rect x="18" y="32" width="4" height="4" fill="rgb(var(--leaf))" />
         {/* Center */}
         <rect x="8" y="8" width="8" height="8" fill="#5C3317" />
         {/* Petals */}
@@ -49,7 +49,7 @@ export const PixelFlower: React.FC<PixelFlowerProps> = ({
       <rect x="0" y="4" width="4" height="4" fill={colorPrimary} />
       <rect x="8" y="4" width="4" height="4" fill={colorPrimary} />
       <rect x="4" y="4" width="4" height="4" fill={colorSecondary} />
-      <rect x="4" y="12" width="4" height={stemHeight} fill="#228B22" />
+      <rect x="4" y="12" width="4" height={stemHeight} fill="rgb(var(--stem))" />
     </svg>
   );
 };

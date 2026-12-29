@@ -5,7 +5,7 @@ import { safeUrl } from '../lib/links';
 export const RichText: React.FC<{ text: string }> = ({ text }) => (
   <>
     {(text ?? '').split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)\s]+\))/g).map((part, i) => {
-      if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i} className="text-yellow-300">{part.slice(2, -2)}</strong>;
+      if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i} className="text-accent">{part.slice(2, -2)}</strong>;
       if (/^\*[^*]+\*$/.test(part)) return <em key={i}>{part.slice(1, -1)}</em>;
       const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
       if (link) {
@@ -14,7 +14,7 @@ export const RichText: React.FC<{ text: string }> = ({ text }) => (
         const external = /^https?:/i.test(href);
         return (
           <a key={i} href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className="text-yellow-300 underline underline-offset-4 hover:text-white">{link[1]}</a>
+            className="text-accent underline underline-offset-4 hover:text-ink">{link[1]}</a>
         );
       }
       return part;

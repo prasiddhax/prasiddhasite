@@ -131,7 +131,7 @@ const Tabs: React.FC<{ preview: boolean; set: (p: boolean) => void }> = ({ previ
     <button type="button" aria-pressed={preview} className={`a-btn rounded-l-none border-l-0 ${preview ? '!bg-neutral-900 !text-white' : ''}`} onClick={() => set(true)}>Preview</button>
   </div>
 );
-const Site: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="bg-[#0044CC] text-white rounded-lg p-5 md:p-12 overflow-hidden" style={{ fontFamily: "'Space Mono', monospace" }}>{children}</div>;
+const Site: React.FC<{ children: React.ReactNode }> = ({ children }) => <div data-theme="signature" className="bg-page text-ink rounded-lg p-5 md:p-12 overflow-hidden" style={{ fontFamily: "'Space Mono', monospace" }}>{children}</div>;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const toLocal = (iso: string | null) => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };

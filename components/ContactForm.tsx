@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { api, isConnected, useContent } from '../lib/content';
 import PixelFlower from './PixelFlower';
 
-const input = 'bg-transparent border-0 border-b-2 border-white/30 focus:border-yellow-300 focus:outline-none rounded-none py-3 md:py-5 w-full text-lg md:text-2xl placeholder:text-white/40 transition-colors';
+const input = 'bg-transparent border-0 border-b-2 border-ink/30 focus:border-accent focus:outline-none rounded-none py-3 md:py-5 w-full text-lg md:text-2xl placeholder:text-ink/50 transition-colors';
 
 const ContactForm: React.FC = () => {
   const { contact } = useContent().settings;
@@ -34,7 +34,7 @@ const ContactForm: React.FC = () => {
     return (
       <div className="py-16 text-center animate-fade-in" role="status">
         <div className="w-16 h-16 mx-auto mb-6"><PixelFlower colorPrimary="#FFD700" className="w-full h-full" /></div>
-        <h3 className="font-serif-italic text-4xl mb-4 text-yellow-300">Message Received!</h3>
+        <h3 className="font-serif-italic text-4xl mb-4 text-accent">Message Received!</h3>
         <p className="text-base opacity-80">I'll get back to you as soon as I leave the garden.</p>
         <button type="button" onClick={() => setState('idle')} className="label underline underline-offset-4 mt-6 py-3">Send another</button>
       </div>
@@ -42,7 +42,7 @@ const ContactForm: React.FC = () => {
   }
 
   return (
-    <div className="bg-white/[0.07] border border-white/20 p-5 sm:p-8 md:p-14 relative">
+    <div className="bg-card border border-line p-5 sm:p-8 md:p-14 relative">
       <div className="absolute -top-5 right-2 md:-right-5 w-12 h-12 md:w-14 md:h-14" aria-hidden>
         <PixelFlower colorPrimary="#FFD700" colorSecondary="#8B4513" className="w-full h-full" />
       </div>
@@ -57,14 +57,14 @@ const ContactForm: React.FC = () => {
           <textarea required rows={4} maxLength={5000} placeholder="Tell me about your project..." value={form.message} onChange={set('message')} className={`${input} resize-y`} /></label>
         <label className="absolute -left-[9999px]" aria-hidden>Website<input type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
         {error && (
-          <p role="alert" className="text-sm bg-white text-red-800 p-3">
+          <p role="alert" className="text-sm bg-white text-red-800 border border-red-700 p-3">
             {error} You can also email <a className="underline" href={`mailto:${contact.email}`}>{contact.email}</a>.
           </p>
         )}
         <div className="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-5">
           <p className="text-xs opacity-80 leading-relaxed sm:max-w-[220px]">* {contact.replyNote}</p>
           <button type="submit" disabled={state === 'sending'}
-            className="w-full sm:w-auto min-h-[56px] px-8 font-bold tracking-[0.2em] uppercase text-sm bg-yellow-300 text-blue-900 hover:bg-white transition-colors disabled:opacity-60">
+            className="w-full sm:w-auto min-h-[56px] px-8 font-bold tracking-[0.2em] uppercase text-sm bg-button text-onbutton hover:bg-buttonhover transition-colors disabled:opacity-60">
             {state === 'sending' ? 'Sending...' : 'Send message →'}
           </button>
         </div>

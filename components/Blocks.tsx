@@ -14,7 +14,7 @@ const Figure: React.FC<{ image: ImageBlock; className?: string }> = ({ image, cl
   if (!image?.src) return null;
   return (
     <figure className={`min-w-0 ${className}`}>
-      <div className={`border border-white/10 bg-white/5 overflow-hidden ${ASPECT[aspect]}`}>
+      <div className={`border border-line bg-card overflow-hidden ${ASPECT[aspect]}`}>
         <img src={safeUrl(image.src)} alt={image.alt || image.caption || ''} loading="lazy" decoding="async"
           className={`w-full ${aspect === 'auto' ? 'h-auto' : 'h-full object-cover'}`} />
       </div>
@@ -25,14 +25,14 @@ const Figure: React.FC<{ image: ImageBlock; className?: string }> = ({ image, cl
 
 const Video: React.FC<{ url: string; label?: string }> = ({ url, label }) => {
   const embed = embedUrl(url ?? '');
-  const frame = 'w-full aspect-video border border-white/10 bg-white/5';
+  const frame = 'w-full aspect-video border border-line bg-card';
   if (embed) return <iframe src={embed} title={label || 'Video'} className={frame} loading="lazy" allowFullScreen allow="encrypted-media; picture-in-picture; fullscreen" />;
   if (safeUrl(url)) return <video src={safeUrl(url)} className={frame} controls playsInline preload="metadata" />;
   return (
     <div className={`${frame} relative flex items-center justify-center`}>
       <span className="absolute bottom-4 left-4 label opacity-60">{label}</span>
-      <span className="w-12 h-12 border-2 border-yellow-300 rounded-full flex items-center justify-center opacity-80">
-        <span className="border-y-[7px] border-y-transparent border-l-[10px] border-l-yellow-300 ml-1" />
+      <span className="w-12 h-12 border-2 border-accent rounded-full flex items-center justify-center opacity-80">
+        <span className="border-y-[7px] border-y-transparent border-l-[10px] border-l-accent ml-1" />
       </span>
     </div>
   );
@@ -53,7 +53,7 @@ export const Blocks: React.FC<{ blocks: Block[]; variant: 'post' | 'project' }> 
               : <h2 key={i} className="font-serif-italic text-3xl md:text-5xl pt-4 break-words">{b.text}</h2>;
           case 'quote':
             return (
-              <blockquote key={i} className="border-l-2 border-yellow-300 pl-5 md:pl-8 py-1">
+              <blockquote key={i} className="border-l-2 border-accent pl-5 md:pl-8 py-1">
                 <p className="font-serif-italic text-2xl md:text-3xl leading-snug break-words">{b.text}</p>
                 {b.author && <cite className="block mt-3 text-xs uppercase tracking-widest opacity-70 not-italic">— {b.author}</cite>}
               </blockquote>
@@ -74,17 +74,17 @@ export const Blocks: React.FC<{ blocks: Block[]; variant: 'post' | 'project' }> 
           case 'video':
             return <Video key={i} url={b.url} label={b.label} />;
           case 'color-grid':
-            return <div key={i} className="grid grid-cols-3 gap-3">{(b.colors ?? []).map((c, j) => <div key={j} className="aspect-square border border-white/10" style={{ backgroundColor: c }} />)}</div>;
+            return <div key={i} className="grid grid-cols-3 gap-3">{(b.colors ?? []).map((c, j) => <div key={j} className="aspect-square border border-line" style={{ backgroundColor: c }} />)}</div>;
           case 'pixel-art':
             return (
               <div key={i} className="grid grid-cols-2 gap-3 md:gap-8">
-                <div className="border border-white/10 aspect-square bg-white/5 flex items-center justify-center"><SunflowerPixelArt /></div>
-                <div className="border border-white/10 aspect-square bg-white/5 flex items-center justify-center"><ColorGridPixelArt /></div>
+                <div className="border border-line aspect-square bg-card flex items-center justify-center"><SunflowerPixelArt /></div>
+                <div className="border border-line aspect-square bg-card flex items-center justify-center"><ColorGridPixelArt /></div>
               </div>
             );
           case 'flower-showcase':
             return (
-              <div key={i} className="border border-white/10 aspect-[4/3] md:aspect-[16/9] flex items-center justify-center overflow-hidden" style={{ backgroundColor: b.color }}>
+              <div key={i} className="border border-line aspect-[4/3] md:aspect-[16/9] flex items-center justify-center overflow-hidden" style={{ backgroundColor: b.color }}>
                 <PixelFlowerRenderer flowerType={b.flowerType || 'yellow'} className="w-1/3 h-1/2 animate-float" />
               </div>
             );

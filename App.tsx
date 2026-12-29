@@ -22,12 +22,12 @@ const Footer = () => {
     return () => { script.remove(); };
   }, []);
   return (
-    <footer className="relative z-10 px-5 py-10 md:py-12 flex flex-col items-center gap-2 text-center text-xs font-bold tracking-wider border-t border-white/10">
-      <p className="uppercase leading-relaxed opacity-90">
+    <footer className="relative z-10 px-5 py-10 md:py-12 flex flex-col items-center gap-2 text-center text-xs font-bold tracking-wider border-t border-line">
+      <p className="uppercase leading-relaxed">
         {settings.footer.name} — {new Date().getFullYear()}. Maintained by{' '}
-        <a href="https://www.griffitystudios.com" target="_blank" rel="noopener noreferrer" className="text-yellow-300 hover:text-white">GriffityStudios</a>
+        <a href="https://www.griffitystudios.com" target="_blank" rel="noopener noreferrer" className="text-griffity hover:text-ink">GriffityStudios</a>
       </p>
-      <p className="uppercase opacity-90">All rights reserved • <Link to="/privacypolicy" className="underline underline-offset-4 hover:text-yellow-300 inline-block py-3">Privacy policy</Link></p>
+      <p className="uppercase opacity-90">All rights reserved • <Link to="/privacypolicy" className="underline underline-offset-4 hover:text-accent inline-block py-3">Privacy policy</Link></p>
       <div id="wcb" className="carbonbadge" />
     </footer>
   );
@@ -43,7 +43,7 @@ const BackToTop = () => {
   if (!show) return null;
   return (
     <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-5 right-5 md:right-10 z-30 w-11 h-11 bg-[#0044CC] border border-white/40 hover:border-yellow-300 hover:text-yellow-300 font-bold">↑</button>
+      className="fixed bottom-5 right-5 md:right-10 z-30 w-11 h-11 bg-page border border-ink/40 hover:border-accent hover:text-accent font-bold">↑</button>
   );
 };
 

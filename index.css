@@ -5,15 +5,75 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --bg-blue: #0044cc; --grid-color: rgba(255, 255, 255, 0.08); }
+/* The three themes. "signature" is the default. Design: Figma file "prasiddha.design - 3 themes". */
+:root, [data-theme='signature'] {
+  color-scheme: dark;
+  --page: 0 68 204;
+  --ink: 255 255 255;
+  --name: 255 255 255;
+  --line: 48 105 214;
+  --card: 18 81 208;
+  --cardhover: 31 91 211;
+  --tile: 10 55 163;
+  --accent: 253 224 71;
+  --button: 253 224 71;
+  --buttonhover: 255 255 255;
+  --onbutton: 30 58 138;
+  --marker: 253 224 71;
+  --griffity: 253 224 71;
+  --stem: 0 128 0;
+  --leaf: 0 100 0;
+  --grid: rgba(255,255,255,.08);
+  --veil: rgba(23,37,84,.4);
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --page: 255 255 255;
+  --ink: 16 24 43;
+  --name: 0 68 204;
+  --line: 201 214 242;
+  --card: 255 255 255;
+  --cardhover: 243 247 255;
+  --tile: 237 241 249;
+  --accent: 0 68 204;
+  --button: 0 68 204;
+  --buttonhover: 16 24 43;
+  --onbutton: 255 255 255;
+  --marker: 255 215 0;
+  --griffity: 220 161 56;
+  --stem: 0 128 0;
+  --leaf: 0 100 0;
+  --grid: rgba(0,68,204,.09);
+  --veil: rgba(16,24,43,.12);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: 10 10 10;
+  --ink: 245 245 245;
+  --name: 255 255 255;
+  --line: 51 51 51;
+  --card: 21 21 21;
+  --cardhover: 30 30 30;
+  --tile: 36 36 36;
+  --accent: 253 224 71;
+  --button: 253 224 71;
+  --buttonhover: 255 255 255;
+  --onbutton: 17 17 17;
+  --marker: 253 224 71;
+  --griffity: 253 224 71;
+  --stem: 46 158 63;
+  --leaf: 31 122 48;
+  --grid: rgba(255,255,255,.07);
+  --veil: rgba(0,0,0,.4);
+}
 html { -webkit-text-size-adjust: 100%; }
-body { background-color: var(--bg-blue); color: #fff; font-family: 'Space Mono', monospace; }
-body.is-admin { background: #f6f6f4; color: #171717; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+body { background-color: rgb(var(--page)); color: rgb(var(--ink)); font-family: 'Space Mono', monospace; }
+body.is-admin { color-scheme: light; background: #f6f6f4; color: #171717; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 
 .font-serif-italic { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400; }
 .bg-grid {
   background-size: 60px 60px;
-  background-image: linear-gradient(to right, var(--grid-color) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
   mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
   -webkit-mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
 }
@@ -24,15 +84,15 @@ body.is-admin { background: #f6f6f4; color: #171717; font-family: system-ui, -ap
 .animate-float { animation: float 5s ease-in-out infinite; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 .animate-marquee { animation: marquee 24s linear infinite; }
-.timeline-line { width: 2px; background: repeating-linear-gradient(to bottom, #fff, #fff 4px, transparent 4px, transparent 8px); }
+.timeline-line { width: 2px; background: repeating-linear-gradient(to bottom, rgb(var(--ink)), rgb(var(--ink)) 4px, transparent 4px, transparent 8px); }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Opening animation (components/Intro.tsx) */
-.intro { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg-blue); animation: introOut 0.5s ease-in-out 3.2s both; }
+.intro { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgb(var(--page)); color: rgb(var(--name)); animation: introOut 0.5s ease-in-out 3.2s both; }
 .intro-word { display: flex; align-items: flex-end; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.2; letter-spacing: -0.05em; transform-origin: 47.6% 58%; animation: introZoom 1.2s ease-in-out 2s both; }
 .intro-letter { display: inline-block; animation: introLetter 0.8s ease-out both; }
-.intro-blur { position: absolute; inset: 0 auto 0 0; background: rgba(0, 68, 204, 0.7); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); animation: introSweep 1.3s ease-in-out 0.7s both; }
+.intro-blur { position: absolute; inset: 0 auto 0 0; background: rgb(var(--page) / 0.7); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); animation: introSweep 1.3s ease-in-out 0.7s both; }
 @keyframes introLetter { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
 @keyframes introSweep { from { transform: translateX(var(--from)); } to { transform: translateX(-50%); opacity: 0; } }
 @keyframes introZoom { to { transform: scale(25); } }
@@ -53,4 +113,4 @@ body.is-admin { background: #f6f6f4; color: #171717; font-family: system-ui, -ap
   .a-card { @apply bg-white border border-neutral-200 rounded-lg; }
 }
 .is-admin :focus-visible { outline: 2px solid #0044cc; outline-offset: 1px; }
-body:not(.is-admin) :focus-visible { outline: 2px solid #fde047; outline-offset: 3px; }
+body:not(.is-admin) :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; }
