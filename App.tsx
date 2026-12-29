@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { ContentProvider, useContent } from './lib/content';
+import Intro from './components/Intro';
 import Header from './components/Header';
 import HomeView from './components/HomeView';
 import ProjectView from './components/ProjectView';
@@ -119,5 +120,5 @@ const Site = () => {
   );
 };
 
-const App: React.FC = () => <ContentProvider><Site /></ContentProvider>;
+const App: React.FC = () => <><Intro /><ContentProvider><Site /></ContentProvider></>;
 export default App;
