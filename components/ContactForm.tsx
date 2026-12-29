@@ -20,7 +20,10 @@ const ContactForm: React.FC = () => {
     }
     setState('sending');
     try {
-      await api('rpc/submit_contact', { method: 'POST', body: JSON.stringify({ p_name: form.name, p_email: form.email, p_message: form.message, p_website: form.website }) });
+      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+      if (res.status === 400) throw new Error((await res.json()).message);
+      // If the emailing step itself is broken, still save the message in the admin.
+      if (!res.ok) await api('rpc/submit_contact', { method: 'POST', body: JSON.stringify({ p_name: form.name, p_email: form.email, p_message: form.message, p_website: form.website }) });
       setState('sent');
       setForm({ name: '', email: '', message: '', website: '' });
     } catch (err) {

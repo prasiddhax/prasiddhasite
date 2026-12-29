@@ -42,4 +42,12 @@ To add someone: **People > Create invite > Copy link**, then send the link to th
 - Supabase's own email service only sends to members of your Supabase account, so "Forgot password" works for you but not for other people until you add an email service (Authentication > SMTP). Until then, remove the person and invite them again.
 - Free Supabase projects pause after about a week without use. If that happens the site shows the original built-in content until you press **Restore** in Supabase.
 - The "Download CV" button builds a fresh PDF from the site's content each time. Phone, languages and job title are under **Website > CV (PDF)**. Changes show up in the PDF within about 30 seconds.
-- Contact messages appear in the admin. No email alert is sent yet.
+- Contact messages are saved in the admin and emailed to you. See "Get messages by email" below.
+
+## Get messages by email
+1. Sign up at resend.com with **hiprasiddha@gmail.com**. It must be this address: without your own verified domain, Resend only delivers to the address you signed up with.
+2. Open **API Keys > Create API Key**. Name it `prasiddha.design`, choose **Sending access**, and copy the key (it starts with `re_` and is shown once).
+3. In Vercel, **Settings > Environment Variables**, add `RESEND_API_KEY` with that key as the value. Keep it as a **Secret**. Do not put `VITE_` in front.
+4. Redeploy, then send yourself a test message from the site. Check Spam the first time.
+
+To send to a different address, verify prasiddha.design in Resend, then add `CONTACT_FROM` (for example `prasiddha.design <hello@prasiddha.design>`) and, if needed, `CONTACT_TO`.

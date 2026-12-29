@@ -32,6 +32,10 @@
     "api/cv.js": {
       "includeFiles": "{content,cv}/**",
       "maxDuration": 30
+    },
+    "api/contact.js": {
+      "includeFiles": "content/**",
+      "maxDuration": 30
     }
   }
 }
