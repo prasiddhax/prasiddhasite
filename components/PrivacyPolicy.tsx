@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useContent, usePageTitle } from '../lib/content';
+import { reveal } from '../lib/reveal';
 import { RichText } from './RichText';
 
 const PrivacyPolicy: React.FC = () => {
@@ -9,13 +10,13 @@ const PrivacyPolicy: React.FC = () => {
   return (
     <main className="relative z-10 px-5 pt-28 md:pt-40 pb-16">
       <div className="max-w-3xl mx-auto">
-        <header className="mb-10 md:mb-16 md:text-center">
+        <header ref={reveal} className="mb-10 md:mb-16 md:text-center">
           <h1 className="font-serif-italic text-5xl md:text-8xl mb-4">Privacy Policy</h1>
           <p className="label opacity-80">Last updated: {privacy.updated}</p>
         </header>
         <div className="space-y-10 md:space-y-12 text-base leading-relaxed">
           {privacy.sections.map((s, i) => (
-            <section key={i}>
+            <section key={i} ref={reveal}>
               <h2 className="text-lg md:text-xl font-bold mb-3 flex gap-3"><span className="text-accent">{String(i + 1).padStart(2, '0')}.</span>{s.title}</h2>
               <p className="whitespace-pre-line opacity-95 break-words"><RichText text={s.body} /></p>
             </section>

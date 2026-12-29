@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, formatDate, isConnected, useContent, usePageTitle } from '../lib/content';
 import { safeUrl } from '../lib/links';
+import { reveal } from '../lib/reveal';
 import { Post } from '../types';
 import { FloatingPixelIcon, renderCardImage } from './PixelArt';
 
@@ -37,7 +38,7 @@ const Newsletter: React.FC<{ text: string }> = ({ text }) => {
 };
 
 const ArticleCard: React.FC<{ post: Post }> = ({ post }) => (
-  <Link to={`/archive/${post.slug}`} className="grid grid-cols-1 sm:grid-cols-12 gap-5 md:gap-8 group border-b border-line pb-10 md:pb-14 last:border-b-0">
+  <Link ref={reveal} to={`/archive/${post.slug}`} className="grid grid-cols-1 sm:grid-cols-12 gap-5 md:gap-8 group border-b border-line pb-10 md:pb-14 last:border-b-0">
     <div className="sm:col-span-4 aspect-[16/10] sm:aspect-square relative overflow-hidden bg-card border border-line">
       {safeUrl(post.cover_url)
         ? <img src={safeUrl(post.cover_url)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -75,8 +76,8 @@ const ArchiveView: React.FC = () => {
   return (
     <main className="relative z-10 pt-24 md:pt-32 pb-20 md:pb-40 px-5 md:px-12 max-w-7xl mx-auto">
       <header className="mb-8 md:mb-16">
-        <h1 className="font-serif-italic text-7xl md:text-[8vw] leading-none mb-4">{archive.heading}</h1>
-        <p className="label opacity-80 flex flex-wrap items-center gap-x-4 gap-y-1"><span>{archive.left}</span><span className="h-px w-8 md:w-20 bg-ink" /><span>{archive.right}</span></p>
+        <h1 ref={reveal} className="font-serif-italic text-7xl md:text-[8vw] leading-none mb-4">{archive.heading}</h1>
+        <p ref={reveal} className="label opacity-80 flex flex-wrap items-center gap-x-4 gap-y-1"><span>{archive.left}</span><span className="h-px w-8 md:w-20 bg-ink" /><span>{archive.right}</span></p>
       </header>
 
       <div className="flex flex-col lg:flex-row-reverse lg:justify-end gap-10 lg:gap-20">
@@ -99,7 +100,7 @@ const ArchiveView: React.FC = () => {
           )}
         </div>
 
-        <aside className="lg:w-64 shrink-0 space-y-12">
+        <aside ref={reveal} className="lg:w-64 shrink-0 space-y-12">
           <div className="hidden lg:block">
             <h2 className="label opacity-80 mb-5 flex items-center gap-2"><span className="w-2 h-2 bg-marker" />Categories</h2>
             <ul className="text-sm font-bold">

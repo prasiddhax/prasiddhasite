@@ -98,6 +98,22 @@ body.is-admin { color-scheme: light; background: #f6f6f4; color: #171717; font-f
 @keyframes introZoom { to { transform: scale(25); } }
 @keyframes introOut { to { opacity: 0; } }
 
+/* Page animations (lib/reveal.ts and components/PageTransition.tsx) */
+[data-reveal='waiting'] { opacity: 0; }
+[data-reveal='in'] { animation: 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait, 0ms) backwards; }
+[data-reveal='in'][data-kind='rise'] { animation-name: rise; }
+[data-reveal='in'][data-kind='wipe'] { animation-name: wipe; animation-timing-function: steps(10, end); }
+[data-reveal='in'][data-kind='draw'] { animation-name: draw; animation-duration: 1.6s; }
+@keyframes rise { from { opacity: 0; translate: 0 32px; } }
+@keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes draw { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@media print { [data-reveal] { opacity: 1 !important; animation: none !important; } }
+.tiles { position: fixed; inset: 0; z-index: 35; display: grid; overflow: hidden; pointer-events: none; }
+.tile { background: rgb(var(--tile)); outline: 1px solid rgb(var(--tile)); animation: tileIn 0.18s ease-out both; }
+[data-phase='uncover'] .tile { animation-name: tileOut; animation-timing-function: ease-in; }
+@keyframes tileIn { from { transform: scale(0); opacity: 0; } }
+@keyframes tileOut { to { transform: scale(0); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

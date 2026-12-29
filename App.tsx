@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import { ContentProvider, useContent } from './lib/content';
 import Intro from './components/Intro';
 import Header from './components/Header';
@@ -11,6 +11,7 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import NotFound from './components/NotFound';
 import { useTheme } from './lib/theme';
 import { isHomePath } from './lib/links';
+import { samePage, Tiles, usePageTransition } from './components/PageTransition';
 import PixelFlower from './components/PixelFlower';
 
 const Footer = () => {
@@ -80,8 +81,8 @@ const Background = () => {
 };
 
 /** Highlights the section currently under the middle of the screen. */
-const useActiveSection = () => {
-  const onHome = isHomePath(useLocation().pathname);
+const useActiveSection = (pathname: string) => {
+  const onHome = isHomePath(pathname);
   const [active, setActive] = useState('home');
   useEffect(() => {
     if (!onHome) return;
@@ -93,12 +94,12 @@ const useActiveSection = () => {
 };
 
 const Site = () => {
-  const { pathname, key } = useLocation();
-  const active = useActiveSection();
+  const { shown, phase } = usePageTransition();
+  const { pathname, key } = shown;
+  const active = useActiveSection(pathname);
   const [lastPath, setLastPath] = useState(pathname);
   useEffect(() => {
-    const samePage = lastPath === pathname || (isHomePath(lastPath) && isHomePath(pathname));
-    const behavior = samePage && key !== 'default' ? 'smooth' : 'auto';
+    const behavior = samePage(lastPath, pathname) && key !== 'default' ? 'smooth' : 'auto';
     setLastPath(pathname);
     const section = isHomePath(pathname) && pathname !== '/' && document.getElementById(pathname.replace(/\//g, ''));
     if (section) {
@@ -118,7 +119,7 @@ const Site = () => {
       <Background />
       <Header activeSection={active} />
       <div className="flex-1">
-        <Routes>
+        <Routes location={shown}>
           <Route path="/:section?" element={isHomePath(pathname) ? <HomeView /> : <NotFound />} />
           <Route path="/project/:slug" element={<ProjectView />} />
           <Route path="/archive" element={<ArchiveView />} />
@@ -129,6 +130,7 @@ const Site = () => {
       </div>
       <BackToTop />
       <Footer />
+      <Tiles phase={phase} />
     </div>
   );
 };

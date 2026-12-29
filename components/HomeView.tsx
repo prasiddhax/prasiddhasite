@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useContent, usePageTitle } from '../lib/content';
 import { safeUrl } from '../lib/links';
+import { draw, reveal, wipe } from '../lib/reveal';
 import { ExternalLink } from './Header';
 import { RichText } from './RichText';
 import PixelFlower from './PixelFlower';
@@ -43,7 +44,7 @@ const HomeView: React.FC = () => {
       <section id="about" className="scroll-mt-16 py-16 md:py-36 px-5 md:px-24 max-w-7xl mx-auto border-t border-line">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-5 min-w-0 w-full max-w-md lg:max-w-none">
-            <div className="aspect-square sm:aspect-[4/5] bg-card border border-line p-3 md:p-4 relative overflow-hidden group">
+            <div ref={wipe} className="aspect-square sm:aspect-[4/5] bg-card border border-line p-3 md:p-4 relative overflow-hidden group">
               <img src={safeUrl(about.photo)} alt="Portrait of Prasiddha" className="w-full h-full object-cover grayscale brightness-110 contrast-125 transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute -bottom-3 -right-2 w-16 h-20 md:w-20 md:h-24 animate-float opacity-90" aria-hidden>
                 <PixelFlower colorPrimary="#FFD700" colorSecondary="#8B4513" stemHeight={12} className="w-full h-full" />
@@ -55,11 +56,11 @@ const HomeView: React.FC = () => {
             </div>
           </div>
           <div className="lg:col-span-7 min-w-0">
-            <h2 className="font-serif-italic text-6xl md:text-8xl leading-none mb-7 md:mb-10">{about.heading}</h2>
-            <p className="text-base md:text-lg leading-relaxed opacity-95 max-w-2xl whitespace-pre-line"><RichText text={about.body} /></p>
+            <h2 ref={reveal} className="font-serif-italic text-6xl md:text-8xl leading-none mb-7 md:mb-10">{about.heading}</h2>
+            <p ref={reveal} className="text-base md:text-lg leading-relaxed opacity-95 max-w-2xl whitespace-pre-line"><RichText text={about.body} /></p>
             <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-8 border-t border-line pt-8">
               {about.columns.map((c, i) => (
-                <div key={i}>
+                <div key={i} ref={reveal}>
                   <h3 className="label text-accent mb-3">{c.title}</h3>
                   <ul className="space-y-2 text-xs md:text-sm opacity-90">{c.items.split('\n').filter(Boolean).map((t) => <li key={t}>{t}</li>)}</ul>
                 </div>
@@ -69,11 +70,11 @@ const HomeView: React.FC = () => {
         </div>
 
         <div className="max-w-4xl mx-auto mt-20 md:mt-40">
-          <h2 className="font-serif-italic text-4xl md:text-5xl mb-10 md:mb-20 md:text-center">{journey.heading}</h2>
+          <h2 ref={reveal} className="font-serif-italic text-4xl md:text-5xl mb-10 md:mb-20 md:text-center">{journey.heading}</h2>
           <ol className="relative space-y-10 md:space-y-16">
-            <div className="absolute left-[5px] md:left-1/2 md:-translate-x-1/2 top-2 bottom-2 timeline-line opacity-30" aria-hidden />
+            <div ref={draw} className="absolute left-[5px] md:left-1/2 md:-translate-x-1/2 top-2 bottom-2 timeline-line opacity-30" aria-hidden />
             {journey.items.map((item, i) => (
-              <li key={i} className={`relative pl-8 md:pl-0 md:w-1/2 ${i % 2 ? 'md:ml-auto md:pl-12' : 'md:pr-12 md:text-right'}`}>
+              <li key={i} ref={reveal} className={`relative pl-8 md:pl-0 md:w-1/2 ${i % 2 ? 'md:ml-auto md:pl-12' : 'md:pr-12 md:text-right'}`}>
                 <span className={`absolute left-0 top-1 w-3 h-3 bg-marker ${i % 2 ? 'md:-left-[6px]' : 'md:left-auto md:-right-[6px]'}`} aria-hidden />
                 <span className="label text-accent">{item.year}</span>
                 <h3 className="text-xl font-bold mt-2 tracking-tight">
@@ -88,8 +89,8 @@ const HomeView: React.FC = () => {
 
       <section id="works" className="scroll-mt-16 pt-16 md:pt-36 pb-4 px-5 md:px-12 max-w-[1440px] mx-auto border-t border-line">
         <header className="mb-8 md:mb-16">
-          <h2 className="font-serif-italic text-[13vw] md:text-[8vw] leading-none mb-4">{works.heading}</h2>
-          <p className="label opacity-70 flex items-center gap-4"><span className="h-px w-10 md:w-20 bg-ink shrink-0" />{works.note}</p>
+          <h2 ref={reveal} className="font-serif-italic text-[13vw] md:text-[8vw] leading-none mb-4">{works.heading}</h2>
+          <p ref={reveal} className="label opacity-70 flex items-center gap-4"><span className="h-px w-10 md:w-20 bg-ink shrink-0" />{works.note}</p>
           {categories.length > 1 && (
             <div className="flex gap-2 mt-8 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap" role="group" aria-label="Filter works">
               {['', ...categories].map((c) => (
@@ -114,21 +115,21 @@ const HomeView: React.FC = () => {
 
       <section id="contact" className="scroll-mt-16 pt-6 md:pt-24 pb-20 px-5 md:px-24 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20">
         <div className="lg:col-span-4 min-w-0">
-          <h2 className="font-serif-italic text-6xl lg:text-[6vw] leading-none mb-6 md:mb-8">{contact.heading}<span className="text-accent">.</span></h2>
-          <p className="text-base md:text-lg opacity-90 leading-relaxed max-w-md whitespace-pre-line"><RichText text={contact.body} /></p>
-          <div className="flex flex-col gap-4 border-t border-line pt-6 mt-6">
+          <h2 ref={reveal} className="font-serif-italic text-6xl lg:text-[6vw] leading-none mb-6 md:mb-8">{contact.heading}<span className="text-accent">.</span></h2>
+          <p ref={reveal} className="text-base md:text-lg opacity-90 leading-relaxed max-w-md whitespace-pre-line"><RichText text={contact.body} /></p>
+          <div ref={reveal} className="flex flex-col gap-4 border-t border-line pt-6 mt-6">
             <p className="label flex items-center gap-3">
               <span className={`w-3 h-3 rounded-full ${contact.available ? 'bg-green-400 animate-pulse' : 'bg-orange-400'}`} />Status: {contact.statusText}
             </p>
             <p><span className="label opacity-70 block mb-1">Local time</span><span className="text-lg md:text-xl font-bold">KATHMANDU <LocalTime /></span></p>
           </div>
-          <div className="flex flex-wrap gap-x-6 pt-5">
+          <div ref={reveal} className="flex flex-wrap gap-x-6 pt-5">
             {socials.links.map((s) => (
               <ExternalLink key={s.label} url={s.url} className="min-h-[44px] inline-flex items-center text-sm font-bold uppercase tracking-wider underline underline-offset-8 decoration-ink/30 hover:decoration-accent hover:text-accent">{s.label}</ExternalLink>
             ))}
           </div>
         </div>
-        <div className="lg:col-span-8 min-w-0"><ContactForm /></div>
+        <div ref={reveal} className="lg:col-span-8 min-w-0"><ContactForm /></div>
       </section>
     </div>
   );
