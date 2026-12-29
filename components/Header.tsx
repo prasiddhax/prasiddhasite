@@ -35,7 +35,7 @@ const Header: React.FC<{ activeSection: string }> = ({ activeSection }) => {
   return (
     <>
       <nav className="fixed top-0 inset-x-0 z-50 px-5 md:px-12 h-16 md:h-20 flex justify-between items-center gap-2 md:gap-6 bg-page/80 backdrop-blur-md border-b border-line">
-        <Link to="/" className="label whitespace-nowrap opacity-80 hover:opacity-100 py-3">{settings.footer.name}</Link>
+        <Link to="/" className="label whitespace-nowrap max-md:tracking-[0.14em] opacity-80 hover:opacity-100 py-3">{settings.footer.name}</Link>
 
         <div className="hidden md:flex gap-8 lg:gap-12 text-sm font-bold tracking-widest uppercase">
           {NAV.map((n) => (
@@ -55,7 +55,8 @@ const Header: React.FC<{ activeSection: string }> = ({ activeSection }) => {
           ))}
         </div>
 
-        <ThemeSwitch className="hidden md:flex" />
+        {/* On phones the open menu has its own switch, with names. */}
+        <ThemeSwitch className={`max-[359px]:hidden ${open ? 'max-md:hidden' : ''}`} />
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu"
           className="md:hidden label h-11 px-2 -mr-2 text-accent">{open ? 'Close' : 'Menu'}</button>
         </div>
