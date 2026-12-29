@@ -34,7 +34,6 @@
       "maxDuration": 30
     },
     "api/contact.js": {
-      "includeFiles": "content/**",
       "maxDuration": 30
     }
   }

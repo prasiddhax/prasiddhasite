@@ -1,6 +1,6 @@
-// The contact form: saves the message in the admin, then emails it to Prasiddha.
-// Needs RESEND_API_KEY in Vercel for the email part. Without it, messages are only saved.
-import { getContent } from '../cv/content.js';
+// The contact form: saves the message in the admin, then Prasiddha's own Gmail emails it to himself.
+// Needs GMAIL_APP_PASSWORD in Vercel for the email part. Without it, messages are only saved.
+import nodemailer from 'nodemailer';
 
 const json = (res, status, body) => {
   res.statusCode = status;
@@ -42,24 +42,27 @@ async function save({ name, email, message }) {
 const escape = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 async function notify({ name, email, message }) {
-  const key = (process.env.RESEND_API_KEY ?? '').trim();
-  if (!key) { console.warn('Contact: RESEND_API_KEY is not set, so no email was sent.'); return false; }
+  const user = process.env.GMAIL_USER || 'hiprasiddha@gmail.com';
+  const pass = (process.env.GMAIL_APP_PASSWORD ?? '').replace(/\s+/g, ''); // Google shows it with spaces
+  if (!pass) { console.warn('Contact: GMAIL_APP_PASSWORD is not set, so no email was sent.'); return false; }
+  const who = name.replace(/\s+/g, ' ');
+  // Gmail may ignore Reply-To on mail you send yourself, so the email also has its own reply link.
+  const reply = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Re: your message on prasiddha.design')}`;
   try {
-    const to = process.env.CONTACT_TO || (await getContent()).settings.contact.email;
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({
-        from: process.env.CONTACT_FROM || 'prasiddha.design <onboarding@resend.dev>',
-        to: [to],
-        reply_to: email,
-        subject: `New message from ${name.replace(/\s+/g, ' ')}`,
-        text: `${message}\n\n${name}\n${email}\n\nSent from the contact form on prasiddha.design. Press Reply to answer ${name}.`,
-        html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#10182B;max-width:560px"><p style="white-space:pre-wrap;margin:0 0 24px">${escape(message)}</p><p style="border-top:1px solid #C9D6F2;padding-top:16px;margin:0"><b>${escape(name)}</b><br><a href="mailto:${escape(email)}" style="color:#0044CC">${escape(email)}</a></p><p style="font-size:13px;color:#4A5670">Sent from the contact form on prasiddha.design. Press Reply to answer.</p></div>`,
-      }),
+    const gmail = nodemailer.createTransport({
+      host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass },
+      connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
     });
-    if (r.ok) return true;
-    console.error('Contact: Resend refused the email.', r.status, await r.text());
-  } catch (err) { console.error('Contact: could not send the email.', err.message); }
+    await gmail.sendMail({
+      from: { name: 'Prasiddha Sharma', address: user },
+      to: user,
+      replyTo: { name: who, address: email },
+      subject: `New message from ${who}`,
+      text: `${message}\n\n${who}\n${email}\n\nSent from the contact form on prasiddha.design. To answer, write to ${email}.`,
+      html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#10182B;max-width:560px"><p style="white-space:pre-wrap;margin:0 0 24px">${escape(message)}</p><p style="border-top:1px solid #C9D6F2;padding-top:16px;margin:0 0 20px"><b>${escape(who)}</b><br>${escape(email)}</p><p style="margin:0 0 24px"><a href="${escape(reply)}" style="display:inline-block;background:#0044CC;color:#FFFFFF;padding:12px 20px;text-decoration:none;font-weight:bold">Reply to ${escape(who)}</a></p><p style="font-size:13px;color:#4A5670;margin:0">Sent from the contact form on prasiddha.design.</p></div>`,
+    });
+    return true;
+  } catch (err) { console.error('Contact: Gmail did not send the email.', err.code, err.message); }
   return false;
 }
 

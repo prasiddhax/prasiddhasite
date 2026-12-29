@@ -45,9 +45,10 @@ To add someone: **People > Create invite > Copy link**, then send the link to th
 - Contact messages are saved in the admin and emailed to you. See "Get messages by email" below.
 
 ## Get messages by email
-1. Sign up at resend.com with **hiprasiddha@gmail.com**. It must be this address: without your own verified domain, Resend only delivers to the address you signed up with.
-2. Open **API Keys > Create API Key**. Name it `prasiddha.design`, choose **Sending access**, and copy the key (it starts with `re_` and is shown once).
-3. In Vercel, **Settings > Environment Variables**, add `RESEND_API_KEY` with that key as the value. Keep it as a **Secret**. Do not put `VITE_` in front.
-4. Redeploy, then send yourself a test message from the site. Check Spam the first time.
+The site signs in to your Gmail (hiprasiddha@gmail.com) and sends each message from you to yourself.
+1. Turn on **2-Step Verification** for that Google account.
+2. Open myaccount.google.com/apppasswords, name it `prasiddha.design`, and create it. Copy the 16 letters.
+3. In Vercel, **Settings > Environment Variables**, add `GMAIL_APP_PASSWORD` with those letters as the value. Keep it as a **Secret**. Do not put `VITE_` in front.
+4. Redeploy, then send yourself a test message from the site.
 
-To send to a different address, verify prasiddha.design in Resend, then add `CONTACT_FROM` (for example `prasiddha.design <hello@prasiddha.design>`) and, if needed, `CONTACT_TO`.
+Changing your Google password cancels the app password, so make a new one if emails stop. To use another Gmail account, also add `GMAIL_USER`.
