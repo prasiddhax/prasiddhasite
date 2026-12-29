@@ -39,6 +39,24 @@ async function save({ name, email, message }) {
   return { saved: false };
 }
 
+/** Asks Google whether the "I'm not a robot" tick is real. Off until both reCAPTCHA keys are in Vercel. */
+async function robotCheck(token) {
+  const secret = (process.env.RECAPTCHA_SECRET_KEY ?? '').trim();
+  if (!secret || !(process.env.VITE_RECAPTCHA_SITE_KEY ?? '').trim()) {
+    if (secret || process.env.VITE_RECAPTCHA_SITE_KEY) console.warn('Contact: only one of the two reCAPTCHA keys is set, so messages are not checked.');
+    return 'ok';
+  }
+  if (!token || token.length > 5000) return 'missing';
+  try {
+    const r = await fetch('https://www.google.com/recaptcha/api/siteverify', { method: 'POST', body: new URLSearchParams({ secret, response: token }), signal: AbortSignal.timeout(8000) });
+    const answer = await r.json();
+    if (answer.success) return 'ok';
+    const codes = answer['error-codes'] ?? [];
+    console.error('Contact: reCAPTCHA said no.', codes.join(', '));
+    return codes.some((c) => /secret|bad-request/.test(c)) ? 'broken' : 'failed';
+  } catch (err) { console.error('Contact: could not reach reCAPTCHA.', err.message); return 'broken'; }
+}
+
 const escape = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 async function notify({ name, email, message }) {
@@ -77,6 +95,9 @@ export default async function handler(req, res) {
   if (!form.name || form.name.length > 120 || form.email.length > 200 || !/^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/.test(form.email) || !form.message || form.message.length > 5000) {
     return json(res, 400, { message: 'Please check the form and try again' });
   }
+  const check = await robotCheck(field('captcha'));
+  if (check === 'broken') return json(res, 503, { message: 'The robot check is not working right now.' });
+  if (check !== 'ok') return json(res, 400, { message: check === 'missing' ? 'Please tick “I’m not a robot” first.' : 'The robot check ran out. Please tick it again.' });
   const { saved, refused } = await save(form);
   if (refused) return json(res, 400, { message: refused });
   const emailed = await notify(form);

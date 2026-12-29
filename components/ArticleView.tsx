@@ -6,6 +6,7 @@ import { reveal, wipe } from '../lib/reveal';
 import { Post } from '../types';
 import { Blocks } from './Blocks';
 import NotFound from './NotFound';
+import PrevNext from './PrevNext';
 
 export const ArticleBody: React.FC<{ post: Post }> = ({ post }) => (
   <>
@@ -24,13 +25,15 @@ export const ArticleBody: React.FC<{ post: Post }> = ({ post }) => (
 
 const ArticleView: React.FC = () => {
   const { slug } = useParams();
-  const post = useContent().posts.find((p) => p.slug === slug);
+  const { posts } = useContent();
+  const post = posts.find((p) => p.slug === slug);
   usePageTitle(post?.title ?? 'Article not found');
   if (!post) return <NotFound what="Article" to="/archive" back="Back to archive" />;
   return (
     <main className="relative z-10 pt-24 md:pt-32 pb-20 md:pb-40 px-5 md:px-12 max-w-4xl mx-auto">
       <Link to="/archive" className="label inline-flex items-center gap-3 min-h-[44px] mb-6 md:mb-10 opacity-90 hover:text-accent">← Back to archive</Link>
       <ArticleBody post={post} />
+      <PrevNext items={posts} slug={post.slug} base="/archive" what="article" />
     </main>
   );
 };

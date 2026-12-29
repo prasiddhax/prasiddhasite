@@ -65,3 +65,8 @@ The site signs in to your Gmail (hiprasiddha@gmail.com) and sends each message f
 4. Redeploy, then send yourself a test message from the site.
 
 Changing your Google password cancels the app password, so make a new one if emails stop. To use another Gmail account, also add `GMAIL_USER`.
+
+## Robot check on the contact form (Google reCAPTCHA)
+1. In Google Cloud, open **Fraud Defense > Keys > Create key**. Choose **Website**, add `prasiddha.design`, and turn on the **checkbox challenge**.
+2. In Vercel, add `VITE_RECAPTCHA_SITE_KEY` (the site key, also called Key ID) and `RECAPTCHA_SECRET_KEY` (the legacy secret key, as a **Secret**).
+3. Redeploy. The box appears when someone starts filling in the form, and nothing is sent without it. With either key missing, the form works without the check.

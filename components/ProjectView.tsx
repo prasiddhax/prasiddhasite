@@ -5,6 +5,7 @@ import { reveal } from '../lib/reveal';
 import { Project } from '../types';
 import { Blocks } from './Blocks';
 import NotFound from './NotFound';
+import PrevNext from './PrevNext';
 import { PixelFlowerRenderer } from './PixelFlowerRenderer';
 
 export const ProjectBody: React.FC<{ project: Project }> = ({ project }) => (
@@ -30,25 +31,15 @@ export const ProjectBody: React.FC<{ project: Project }> = ({ project }) => (
 const ProjectView: React.FC = () => {
   const { projects } = useContent();
   const { slug } = useParams();
-  const i = projects.findIndex((p) => p.slug === slug);
-  const project = projects[i];
+  const project = projects.find((p) => p.slug === slug);
   usePageTitle(project?.title ?? 'Project not found');
   if (!project) return <NotFound what="Project" to="/works" back="Back to works" />;
-  const next = projects[(i + 1) % projects.length];
-  const prev = projects[(i - 1 + projects.length) % projects.length];
 
   return (
     <main className="relative z-10 px-5 md:px-12 pt-24 md:pt-32 pb-16 max-w-7xl mx-auto">
       <Link to="/works" className="label inline-flex items-center gap-3 min-h-[44px] mb-6 md:mb-10 opacity-90 hover:text-accent">← Back to works</Link>
       <ProjectBody project={project} />
-      {projects.length > 1 && (
-        <nav className="border-t border-line pt-8 md:pt-16 mt-16 md:mt-28 grid grid-cols-1 sm:grid-cols-2 gap-8" aria-label="More projects">
-          <Link to={`/project/${prev.slug}`} ref={reveal} className="group min-w-0"><span className="label opacity-70 block mb-2">Previous project</span>
-            <span className="font-serif-italic text-3xl md:text-5xl group-hover:text-accent">{prev.title}</span></Link>
-          <Link to={`/project/${next.slug}`} ref={reveal} className="group min-w-0 sm:text-right"><span className="label opacity-70 block mb-2">Next project</span>
-            <span className="font-serif-italic text-3xl md:text-5xl group-hover:text-accent">{next.title}</span></Link>
-        </nav>
-      )}
+      <PrevNext items={projects} slug={project.slug} base="/project" what="project" />
     </main>
   );
 };
