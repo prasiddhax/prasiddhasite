@@ -5,6 +5,21 @@
       "destination": "/api/cv"
     },
     {
+      "source": "/share/:kind/:slug",
+      "destination": "/api/share?kind=:kind&slug=:slug"
+    },
+    {
+      "source": "/:kind(project|archive)/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|meta-external|WhatsApp/|LinkedInBot|Twitterbot|TelegramBot|Slackbot|Discordbot|SkypeUriPreview|redditbot|Pinterestbot|Mastodon|Bluesky).*"
+        }
+      ],
+      "destination": "/api/share?page=1&kind=:kind&slug=:slug"
+    },
+    {
       "source": "/((?!api/|assets/|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
@@ -34,6 +49,10 @@
       "maxDuration": 30
     },
     "api/contact.js": {
+      "maxDuration": 30
+    },
+    "api/share.js": {
+      "includeFiles": "{content,cv}/**",
       "maxDuration": 30
     }
   }

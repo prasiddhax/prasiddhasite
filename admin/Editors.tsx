@@ -4,8 +4,12 @@ import { Post, Project } from '../types';
 import { ArticleBody } from '../components/ArticleView';
 import { ProjectBody } from '../components/ProjectView';
 import { db, run, slugify, when } from './client';
-import { Area, Check, Empty, FileField, Loading, PageHead, Select, Status, Text, moved, useDraft, useLoad, useMe, useToast } from './ui';
+import { Area, Check, Empty, Loading, PageHead, Select, Status, Text, moved, useDraft, useLoad, useMe, useToast } from './ui';
 import { BlockEditor, FLOWERS } from './BlockEditor';
+import ThumbField from './ThumbField';
+import Thumb from '../components/Thumb';
+import { yearOf } from '../lib/content';
+import { pinThumb, readThumb } from '../lib/thumb.js';
 
 type Row<T> = T & { id: string; status: string; updated_at: string; author_id?: string };
 
@@ -64,7 +68,7 @@ export const Projects: React.FC = () => {
           {data.map((p, i) => (
             <li key={p.id} className="flex items-center gap-3 p-3 md:p-4">
               <Link to={`/admin/portfolio/${p.id}`} className="flex items-center gap-3 md:gap-4 flex-1 min-w-0 group">
-                {p.thumbnail ? <img src={p.thumbnail} alt="" loading="lazy" className="w-12 h-14 object-cover rounded bg-neutral-100 shrink-0" /> : <span className="w-12 h-14 rounded bg-neutral-100 shrink-0" />}
+                {readThumb(p.thumbnail).url ? <img src={p.thumbnail} alt="" loading="lazy" className="w-12 h-[60px] object-cover rounded bg-neutral-100 shrink-0" /> : <span data-theme="signature" className="w-12 rounded overflow-hidden shrink-0"><Thumb item={{ ...p, value: p.thumbnail }} /></span>}
                 <span className="min-w-0"><span className="block font-medium break-words group-hover:underline">{p.title}</span><span className="text-xs text-neutral-600 block mb-1">{[p.category, p.year].filter(Boolean).join(' · ')}</span><Status status={p.status} /></span>
               </Link>
               <div className="flex gap-1 shrink-0">
@@ -97,6 +101,9 @@ function useRow<T extends object>(table: 'posts' | 'projects', path: string, bla
       if (!fields.title?.trim()) throw new Error('Please add a title first.');
       fields.slug = slugify(fields.slug || fields.title);
       if (!fields.slug) throw new Error('Please add a web address using English letters or numbers.');
+      // An automatic thumbnail keeps the template it has now, even if the title changes later.
+      const picture = table === 'posts' ? 'cover_url' : 'thumbnail';
+      fields[picture] = pinThumb({ title: fields.title, category: fields.category, year: '', value: fields[picture] });
       let saved: Row<T>;
       if (id === 'new') {
         saved = (await run(db.from(table).insert(table === 'projects' ? { ...fields, sort_order } : fields).select().single())) as Row<T>;
@@ -145,7 +152,7 @@ const useCategories = (table: 'posts' | 'projects') => {
 export const ArticleEditor: React.FC = () => {
   const me = useMe();
   const [preview, setPreview] = useState(false);
-  const [blank] = useState(() => ({ slug: '', title: '', description: '', category: '', author_name: me.name, cover_url: '', card_art: 'sunflower', status: 'draft', published_at: null, blocks: [{ type: 'paragraph', text: '' }] }) as unknown as Post);
+  const [blank] = useState(() => ({ slug: '', title: '', description: '', category: '', author_name: me.name, cover_url: '', status: 'draft', published_at: null, blocks: [{ type: 'paragraph', text: '' }] }) as unknown as Post);
   const e = useRow<Post>('posts', '/admin/articles', blank);
   const cats = useCategories('posts');
   const v = e.value;
@@ -175,9 +182,8 @@ export const ArticleEditor: React.FC = () => {
               <Text label="Web address" value={v.slug} onChange={(slug) => set({ slug })} hint={`prasiddha.design/archive/${slugify(v.slug || v.title) || '…'}${!e.isNew && live ? ' — changing this breaks old links' : ''}`} />
               {editor && <Text label="Publish date" type="datetime-local" value={toLocal(v.published_at)} onChange={(d) => set({ published_at: d ? new Date(d).toISOString() : null })} hint="Leave empty for now. A future date schedules it." />}
             </div>
-            <FileField label="Cover image" value={v.cover_url} onChange={(cover_url) => set({ cover_url })} hint="Optional. Without one, the card shows pixel art." />
-            {!v.cover_url && <Select label="Card pixel art" value={v.card_art} onChange={(a) => set({ card_art: a as Post['card_art'] })} options={[['sunflower', 'Sunflower'], ['grid', 'Colour grid']]} />}
           </div>
+          <ThumbField item={{ title: v.title, category: v.category, year: yearOf(v.published_at ?? new Date().toISOString()), value: v.cover_url }} onChange={(cover_url) => set({ cover_url })} />
           <div><h2 className="font-semibold mb-3">Article</h2><BlockEditor blocks={v.blocks} onChange={(blocks) => set({ blocks })} /></div>
         </fieldset>
       )}
@@ -226,11 +232,11 @@ export const ProjectEditor: React.FC = () => {
               <Text label="Your role" value={v.role} onChange={(role) => set({ role })} />
               <Text label="Tools used" value={v.tech} onChange={(tech) => set({ tech })} />
               <Text label="Web address" value={v.slug} onChange={(slug) => set({ slug })} hint={`prasiddha.design/project/${slugify(v.slug || v.title) || '…'}${!e.isNew && live ? ' — changing this breaks old links' : ''}`} />
-              <Select label="Flower on the card" value={v.flower_type} onChange={(flower_type) => set({ flower_type })} options={[['', 'None'], ...FLOWERS]} />
+              <Select label="Flower on the project page" value={v.flower_type} onChange={(flower_type) => set({ flower_type })} options={[['', 'None'], ...FLOWERS]} />
             </div>
-            <FileField label="Cover image" value={v.thumbnail} onChange={(thumbnail) => set({ thumbnail })} hint="Portrait 4:5 works best. Without one, the first picture inside the project is used." />
             <Check label="Sit slightly lower in the grid on computers" value={v.offset_top} onChange={(offset_top) => set({ offset_top })} />
           </div>
+          <ThumbField item={{ title: v.title, category: v.category, year: v.year, value: v.thumbnail }} onChange={(thumbnail) => set({ thumbnail })} />
           <div><h2 className="font-semibold mb-3">Project page</h2><BlockEditor blocks={v.content} onChange={(content) => set({ content })} /></div>
         </div>
       )}

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { formatDate, useContent, usePageTitle } from '../lib/content';
 import { safeUrl } from '../lib/links';
 import { reveal, wipe } from '../lib/reveal';
+import { pictureOf } from '../lib/thumb.js';
 import { Post } from '../types';
 import { Blocks } from './Blocks';
 import NotFound from './NotFound';
@@ -17,7 +18,7 @@ export const ArticleBody: React.FC<{ post: Post }> = ({ post }) => (
         {post.author_name && <span className="opacity-80">By {post.author_name}</span>}
       </div>
       <h1 ref={reveal} className="font-serif-italic text-[clamp(2.25rem,10vw,4.5rem)] leading-[1.08] break-words">{post.title}</h1>
-      {safeUrl(post.cover_url) && <img ref={wipe} src={safeUrl(post.cover_url)} alt="" className="w-full h-auto border border-line mt-8 md:mt-12" />}
+      {safeUrl(pictureOf(post.cover_url)) && <img ref={wipe} src={safeUrl(pictureOf(post.cover_url))} alt="" className="w-full h-auto border border-line mt-8 md:mt-12" />}
     </header>
     <Blocks blocks={post.blocks} variant="post" />
   </>

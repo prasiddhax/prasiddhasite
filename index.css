@@ -25,6 +25,15 @@
   --leaf: 0 100 0;
   --grid: rgba(255,255,255,.08);
   --veil: rgba(23,37,84,.4);
+  /* automatic thumbnails (lib/thumb.js) */
+  --th-ink: 255 255 255;
+  --th-lift: 31 91 211;
+  --th-white: 255 255 255;
+  --th-stem: 34 160 69;
+  --ui-page: 0 68 204;
+  --ui-screen: 255 255 255;
+  --ui-soft: 211 224 250;
+  --ui-bold: 0 68 204;
 }
 [data-theme='light'] {
   color-scheme: light;
@@ -45,6 +54,15 @@
   --leaf: 0 100 0;
   --grid: rgba(0,68,204,.09);
   --veil: rgba(16,24,43,.12);
+  /* automatic thumbnails (lib/thumb.js) */
+  --th-ink: 0 68 204;
+  --th-lift: 220 230 250;
+  --th-white: 127 166 245;
+  --th-stem: 0 128 0;
+  --ui-page: 237 241 249;
+  --ui-screen: 0 68 204;
+  --ui-soft: 63 120 224;
+  --ui-bold: 255 255 255;
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -65,6 +83,15 @@
   --leaf: 31 122 48;
   --grid: rgba(255,255,255,.07);
   --veil: rgba(0,0,0,.4);
+  /* automatic thumbnails (lib/thumb.js) */
+  --th-ink: 255 255 255;
+  --th-lift: 44 44 44;
+  --th-white: 255 255 255;
+  --th-stem: 46 158 63;
+  --ui-page: 10 10 10;
+  --ui-screen: 38 38 38;
+  --ui-soft: 68 68 68;
+  --ui-bold: 245 245 245;
 }
 html { -webkit-text-size-adjust: 100%; }
 body { background-color: rgb(var(--page)); color: rgb(var(--ink)); font-family: 'Space Mono', monospace; }
@@ -78,6 +105,9 @@ body.is-admin { color-scheme: light; background: #f6f6f4; color: #171717; font-f
   -webkit-mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
 }
 .pixel-art { image-rendering: pixelated; }
+/* The letters already carry their own spacing; the picture is one flat drawing. */
+.thumb { overflow: hidden; }
+.thumb svg { display: block; width: 100%; height: 100%; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .animate-fade-in { animation: fadeIn 0.8s ease-out both; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }

@@ -46,7 +46,7 @@ async function load(signal: AbortSignal): Promise<SiteContent> {
   const [settings, projects, posts] = await Promise.all([
     api('site_settings?select=key,value', { signal }),
     api('projects?select=slug,title,category,year,intro,role,tech,thumbnail,flower_type,offset_top,sort_order,content&status=eq.published&order=sort_order,created_at', { signal }),
-    api(`posts?select=slug,title,description,category,author_name,cover_url,card_art,published_at,blocks&status=eq.published&published_at=lte.${now}&order=published_at.desc`, { signal }),
+    api(`posts?select=slug,title,description,category,author_name,cover_url,published_at,blocks&status=eq.published&published_at=lte.${now}&order=published_at.desc`, { signal }),
   ]);
   return { settings: mergeSettings(settings), projects, posts };
 }
@@ -79,6 +79,8 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
 export const formatDate = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kathmandu' }).format(new Date(iso)).toUpperCase() : '';
+
+export const yearOf = (iso: string | null) => (iso ? new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Kathmandu' }).format(new Date(iso)) : '');
 
 export const usePageTitle = (title?: string) => {
   const { settings } = useContent();

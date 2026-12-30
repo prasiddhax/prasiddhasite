@@ -28,7 +28,6 @@ export interface Post {
   category: string;
   author_name: string;
   cover_url: string;
-  card_art: 'sunflower' | 'grid';
   published_at: string | null;
   blocks: Block[];
 }

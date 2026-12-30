@@ -57,6 +57,12 @@ No cookies and no IP addresses are saved. Bots, people who ask not to be tracked
 - Moon festivals have dates saved to the end of 2031. The page warns you before they run out. Press **Dates** to change or add any.
 - The drawings are in `lib/festivals.json`, the touch animations in `lib/festivalPlay.ts`.
 
+## Thumbnails
+
+Every project and article makes its own thumbnail from its title. Nothing to set up, and nothing to do for each one.
+To change one, open the project or article and look for **Thumbnail**: pick a template, press **Surprise me**, add a photo, or use your own picture.
+The same picture is shown when someone shares the link. WhatsApp and Facebook remember old previews for a while, so a changed one can take time to appear there.
+
 ## Get messages by email
 The site signs in to your Gmail (hiprasiddha@gmail.com) and sends each message from you to yourself.
 1. Turn on **2-Step Verification** for that Google account.

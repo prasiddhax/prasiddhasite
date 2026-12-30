@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, formatDate, isConnected, useContent, usePageTitle } from '../lib/content';
+import { api, formatDate, yearOf, isConnected, useContent, usePageTitle } from '../lib/content';
 import { trackEvent } from '../lib/analytics';
 import { safeUrl } from '../lib/links';
 import { reveal } from '../lib/reveal';
+import { readThumb } from '../lib/thumb.js';
 import { Post } from '../types';
-import { FloatingPixelIcon, renderCardImage } from './PixelArt';
+import { FloatingPixelIcon } from './PixelArt';
+import Thumb from './Thumb';
 
 const PER_PAGE = 6;
 
@@ -39,24 +41,27 @@ const Newsletter: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-const ArticleCard: React.FC<{ post: Post }> = ({ post }) => (
-  <Link ref={reveal} to={`/archive/${post.slug}`} className="grid grid-cols-1 sm:grid-cols-12 gap-5 md:gap-8 group border-b border-line pb-10 md:pb-14 last:border-b-0">
-    <div className="sm:col-span-4 aspect-[16/10] sm:aspect-square relative overflow-hidden bg-card border border-line">
-      {safeUrl(post.cover_url)
-        ? <img src={safeUrl(post.cover_url)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-        : <div className="absolute inset-0 flex items-center justify-center p-4 md:p-8 transition-transform duration-700 group-hover:scale-105">{renderCardImage(post.card_art)}</div>}
-    </div>
-    <div className="sm:col-span-8 min-w-0 flex flex-col justify-center">
-      <div className="flex flex-wrap items-center gap-3 mb-3 text-xs font-bold uppercase tracking-wider">
-        {post.category && <span className="bg-ink/10 px-2 py-1">{post.category}</span>}
-        <span className="opacity-80">{formatDate(post.published_at)}</span>
+const ArticleCard: React.FC<{ post: Post }> = ({ post }) => {
+  const own = safeUrl(readThumb(post.cover_url).url);
+  return (
+    <Link ref={reveal} to={`/archive/${post.slug}`} className="grid grid-cols-1 sm:grid-cols-12 gap-5 md:gap-8 group border-b border-line pb-10 md:pb-14 last:border-b-0">
+      <div className="sm:col-span-5 lg:col-span-4 self-start relative overflow-hidden bg-tile border border-line">
+        {own
+          ? <img src={own} alt="" loading="lazy" className="w-full aspect-[4/5] object-cover transition-transform duration-700 group-hover:scale-105" />
+          : <Thumb item={{ title: post.title, category: post.category, year: yearOf(post.published_at), value: post.cover_url }} className="transition-transform duration-700 group-hover:scale-105" />}
       </div>
-      <h2 className="font-serif-italic text-3xl md:text-5xl mb-3 md:mb-5 group-hover:text-accent transition-colors leading-tight break-words">{post.title}</h2>
-      <p className="text-sm md:text-base leading-relaxed opacity-85 mb-4 md:mb-6 max-w-xl">{post.description}</p>
-      <span className="label underline underline-offset-8 decoration-accent/60 group-hover:text-accent">Read article →</span>
-    </div>
-  </Link>
-);
+      <div className="sm:col-span-7 lg:col-span-8 min-w-0 flex flex-col justify-center">
+        <div className="flex flex-wrap items-center gap-3 mb-3 text-xs font-bold uppercase tracking-wider">
+          {post.category && <span className="bg-ink/10 px-2 py-1">{post.category}</span>}
+          <span className="opacity-80">{formatDate(post.published_at)}</span>
+        </div>
+        <h2 className={own ? 'font-serif-italic text-3xl md:text-5xl mb-3 md:mb-5 group-hover:text-accent transition-colors leading-tight break-words' : 'sr-only'}>{post.title}</h2>
+        <p className="text-sm md:text-base leading-relaxed opacity-85 mb-4 md:mb-6 max-w-xl">{post.description}</p>
+        <span className="label underline underline-offset-8 decoration-accent/60 group-hover:text-accent">Read article →</span>
+      </div>
+    </Link>
+  );
+};
 
 const ArchiveView: React.FC = () => {
   const { posts, settings } = useContent();

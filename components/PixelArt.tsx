@@ -27,9 +27,3 @@ export const ColorGridPixelArt = () => (
     <div className="bg-purple-500"></div><div className="bg-pink-500"></div><div className="bg-teal-500"></div>
   </div>
 );
-
-export const renderCardImage = (type: string) => {
-  if (type === "sunflower") return <SunflowerPixelArt />;
-  if (type === "grid") return <ColorGridPixelArt />;
-  return <SunflowerPixelArt />;
-};
