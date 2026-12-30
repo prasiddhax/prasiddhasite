@@ -89,6 +89,13 @@ export const Check: React.FC<{ label: string; value: boolean; onChange: (v: bool
   <label className="flex items-center gap-3 min-h-[44px] text-sm font-medium"><input type="checkbox" className="w-5 h-5 accent-[#0044CC]" checked={!!value} onChange={(e) => onChange(e.target.checked)} />{label}</label>
 );
 
+export const Switch: React.FC<{ label: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }> = ({ label, on, disabled, onChange }) => (
+  <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className="shrink-0 min-h-[44px] inline-flex items-center gap-2 text-sm font-medium disabled:opacity-50">
+    <span className={`w-11 h-6 rounded-full p-0.5 transition-colors ${on ? 'bg-[#0044CC]' : 'bg-neutral-400'}`} aria-hidden><span className={`block w-5 h-5 rounded-full bg-white transition-transform ${on ? 'translate-x-5' : ''}`} /></span>
+    <span className="w-7 text-left" aria-hidden>{on ? 'On' : 'Off'}</span>
+  </button>
+);
+
 export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);

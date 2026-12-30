@@ -4,11 +4,11 @@ import { Post, Project } from '../types';
 import { ArticleBody } from '../components/ArticleView';
 import { ProjectBody } from '../components/ProjectView';
 import { db, run, slugify, when } from './client';
-import { Area, Check, Empty, Loading, PageHead, Select, Status, Text, moved, useDraft, useLoad, useMe, useToast } from './ui';
+import { Area, Check, Empty, Loading, PageHead, Select, Status, Switch, Text, moved, useDraft, useLoad, useMe, useToast } from './ui';
 import { BlockEditor, FLOWERS } from './BlockEditor';
 import ThumbField from './ThumbField';
 import Thumb from '../components/Thumb';
-import { yearOf } from '../lib/content';
+import { mergeSettings, yearOf } from '../lib/content';
 import { pinThumb, readThumb } from '../lib/thumb.js';
 
 type Row<T> = T & { id: string; status: string; updated_at: string; author_id?: string };
@@ -50,7 +50,33 @@ export const Articles: React.FC = () => {
 export const Projects: React.FC = () => {
   const toast = useToast();
   const { data, error, setData, reload } = useLoad(() => run(db.from('projects').select('id,title,category,year,status,thumbnail,sort_order').order('sort_order').order('created_at')) as Promise<Row<Project>[]>);
+  const section = useLoad(async () => mergeSettings(await run(db.from('site_settings').select('key,value').eq('key', 'works')) as any[]).works);
   const [busy, setBusy] = useState(false);
+  const allOn = section.data?.show;
+  const showAll = async (show: boolean) => {
+    setBusy(true);
+    try {
+      // Read it again first, so a heading changed a moment ago is kept.
+      const rows = await run(db.from('site_settings').select('key,value').eq('key', 'works')) as any[];
+      const value = { ...mergeSettings(rows).works, show };
+      const saved = (rows.length ? await run(db.from('site_settings').update({ value }).eq('key', 'works').select()) : await run(db.from('site_settings').insert({ key: 'works', value }).select())) as unknown[];
+      if (!saved.length) throw new Error('Your role does not allow this.');
+      section.setData(value);
+      toast(show ? 'Your portfolio is on the website.' : 'Your portfolio is hidden from the website.');
+    } catch (e) { toast((e as Error).message, true); }
+    setBusy(false);
+  };
+  const showOne = async (p: Row<Project>, on: boolean) => {
+    setBusy(true);
+    try {
+      const status = on ? 'published' : 'draft';
+      const saved = (await run(db.from('projects').update({ status }).eq('id', p.id).select('id'))) as unknown[];
+      if (!saved.length) throw new Error('Not changed. Please reload the page and try again.');
+      setData(data!.map((x) => (x.id === p.id ? { ...x, status } : x)));
+      toast(!on ? `${p.title} is hidden from the website.` : allOn === false ? `${p.title} is on. It will show when you turn the whole portfolio on.` : `${p.title} is on the website.`);
+    } catch (e) { toast((e as Error).message, true); }
+    setBusy(false);
+  };
   const move = async (from: number, to: number) => {
     const next = moved(data!, from, to);
     setData(next); setBusy(true);
@@ -62,22 +88,36 @@ export const Projects: React.FC = () => {
   };
   return (
     <>
-      <PageHead title="Portfolio" note="The order here is the order on the website."><Link to="/admin/portfolio/new" className="a-btn a-primary">New project</Link></PageHead>
+      <PageHead title="Portfolio" note="The order here is the order on the website. Use a switch to show or hide a project."><Link to="/admin/portfolio/new" className="a-btn a-primary">New project</Link></PageHead>
       {!data ? <Loading error={error} /> : data.length === 0 ? <Empty>No projects yet.</Empty> : (
+        <>
+        {section.error ? <Loading error={section.error} /> : section.data && (
+          <div className="a-card flex items-center gap-4 p-4 mb-4">
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold">Show portfolio on the website</p>
+              <p className="text-sm text-neutral-600">{allOn ? 'Turn off to hide the whole portfolio: the Works section, its menu link, every project page and the projects in your CV.' : 'Your whole portfolio is hidden. Nothing is deleted.'}</p>
+            </div>
+            <Switch label="Show portfolio on the website" on={!!allOn} disabled={busy} onChange={showAll} />
+          </div>
+        )}
         <ul className="a-card divide-y divide-neutral-200">
           {data.map((p, i) => (
             <li key={p.id} className="flex items-center gap-3 p-3 md:p-4">
               <Link to={`/admin/portfolio/${p.id}`} className="flex items-center gap-3 md:gap-4 flex-1 min-w-0 group">
                 {readThumb(p.thumbnail).url ? <img src={p.thumbnail} alt="" loading="lazy" className="w-12 h-[60px] object-cover rounded bg-neutral-100 shrink-0" /> : <span data-theme="signature" className="w-12 rounded overflow-hidden shrink-0"><Thumb item={{ ...p, value: p.thumbnail }} /></span>}
-                <span className="min-w-0"><span className="block font-medium break-words group-hover:underline">{p.title}</span><span className="text-xs text-neutral-600 block mb-1">{[p.category, p.year].filter(Boolean).join(' · ')}</span><Status status={p.status} /></span>
+                <span className="min-w-0"><span className="block font-medium break-words group-hover:underline">{p.title}</span><span className="text-xs text-neutral-600 block mb-1">{[p.category, p.year].filter(Boolean).join(' · ')}</span>{allOn === false && p.status === 'published' ? <span className="text-xs text-neutral-600">On, but the whole portfolio is hidden</span> : p.status === 'published' ? <Status status="published" /> : <span className="inline-block rounded px-2 py-0.5 text-xs font-medium bg-neutral-100 text-neutral-700">Hidden</span>}</span>
               </Link>
-              <div className="flex gap-1 shrink-0">
+              <div className="flex flex-col-reverse items-end sm:flex-row sm:items-center gap-1 sm:gap-4 shrink-0">
+              <Switch label={`Show ${p.title} on the website`} on={p.status === 'published'} disabled={busy} onChange={(on) => showOne(p, on)} />
+              <div className="flex gap-1">
                 <button type="button" className="a-btn !px-3" aria-label={`Move ${p.title} up`} disabled={busy || i === 0} onClick={() => move(i, i - 1)}>↑</button>
                 <button type="button" className="a-btn !px-3" aria-label={`Move ${p.title} down`} disabled={busy || i === data.length - 1} onClick={() => move(i, i + 1)}>↓</button>
+              </div>
               </div>
             </li>
           ))}
         </ul>
+        </>
       )}
     </>
   );

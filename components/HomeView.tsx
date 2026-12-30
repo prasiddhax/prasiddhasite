@@ -91,7 +91,7 @@ const HomeView: React.FC = () => {
         </div>
       </section>
 
-      <section id="works" className="scroll-mt-16 pt-16 md:pt-36 pb-4 px-5 md:px-12 max-w-[1440px] mx-auto border-t border-line">
+      {projects.length > 0 && <section id="works" className="scroll-mt-16 pt-16 md:pt-36 pb-4 px-5 md:px-12 max-w-[1440px] mx-auto border-t border-line">
         <header className="mb-8 md:mb-16">
           <h2 ref={reveal} className="font-serif-italic text-[13vw] md:text-[8vw] leading-none mb-4">{works.heading}</h2>
           <p ref={reveal} className="label opacity-70 flex items-center gap-4"><span className="h-px w-10 md:w-20 bg-ink shrink-0" />{works.note}</p>
@@ -107,7 +107,7 @@ const HomeView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-12">
           {shown.map((p) => <WorkCard key={p.slug} project={p} />)}
         </div>
-      </section>
+      </section>}
 
       {marquee.phrases.length > 0 && (
         <div className="overflow-hidden border-y border-line py-5 my-14 md:my-20" aria-hidden>

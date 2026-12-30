@@ -58,7 +58,8 @@ export interface Settings {
     columns: { title: string; items: string }[];
   };
   journey: { heading: string; items: { year: string; title: string; link: string; description: string }[] };
-  works: { heading: string; note: string };
+  /** `show: false` hides the whole portfolio. */
+  works: { show: boolean; heading: string; note: string };
   marquee: { phrases: string[] };
   contact: {
     heading: string; body: string; available: boolean; statusText: string;

@@ -12,7 +12,13 @@ export async function findItem(kind, slug, env = process.env) {
   const url = (env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, ''), key = env.VITE_SUPABASE_ANON_KEY ?? '';
   let row;
   if (url && key) {
-    const res = await fetch(`${url}/rest/v1/${k.table}?select=${k.select}&slug=eq.${slug}&status=eq.published${k.filter.replace('NOW', new Date().toISOString())}&limit=1`, { headers: { apikey: key }, signal: AbortSignal.timeout(6000) });
+    const headers = { apikey: key };
+    if (kind === 'project') {
+      const off = await fetch(`${url}/rest/v1/site_settings?select=key&key=eq.works&value->>show=eq.false`, { headers, signal: AbortSignal.timeout(6000) });
+      if (!off.ok) throw new Error(`Database answered ${off.status}`);
+      if ((await off.json()).length) return null; // the whole portfolio is switched off
+    }
+    const res = await fetch(`${url}/rest/v1/${k.table}?select=${k.select}&slug=eq.${slug}&status=eq.published${k.filter.replace('NOW', new Date().toISOString())}&limit=1`, { headers, signal: AbortSignal.timeout(6000) });
     if (!res.ok) throw new Error(`Database answered ${res.status}`);
     [row] = await res.json();
   } else row = JSON.parse(readFileSync(new URL('../content/fallback.json', import.meta.url), 'utf8'))[k.list].find((r) => r.slug === slug);

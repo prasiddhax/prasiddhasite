@@ -18,7 +18,8 @@ const NAV = [
 ];
 
 const Header: React.FC<{ activeSection: string }> = ({ activeSection }) => {
-  const { settings } = useContent();
+  const { settings, projects } = useContent();
+  const nav = NAV.filter((n) => n.id !== 'works' || projects.length > 0);
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const isActive = (id: string) => (id === 'archive' ? location.pathname.startsWith('/archive') : isHomePath(location.pathname) && activeSection === id);
@@ -38,7 +39,7 @@ const Header: React.FC<{ activeSection: string }> = ({ activeSection }) => {
         <Link to="/" className="label whitespace-nowrap max-md:tracking-[0.14em] opacity-80 hover:opacity-100 py-3">{settings.footer.name}</Link>
 
         <div className="hidden md:flex gap-8 lg:gap-12 text-sm font-bold tracking-widest uppercase">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <Link key={n.id} to={n.to} className={`relative group py-2 hover:text-accent ${isActive(n.id) ? 'text-accent' : ''}`}>
               {n.label}
               <span className={`absolute bottom-0 left-0 h-0.5 bg-marker transition-all duration-300 ${isActive(n.id) ? 'w-full' : 'w-0 group-hover:w-full'}`} />
@@ -65,7 +66,7 @@ const Header: React.FC<{ activeSection: string }> = ({ activeSection }) => {
       {open && (
         <div id="mobile-menu" className="md:hidden fixed inset-0 z-40 bg-page pt-24 pb-8 px-5 flex flex-col justify-between overflow-y-auto">
           <div className="flex flex-col">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <Link key={n.id} to={n.to} onClick={() => setOpen(false)}
                 className={`font-serif-italic text-5xl py-3 border-b border-line ${isActive(n.id) ? 'text-accent' : ''}`}>{n.label}</Link>
             ))}

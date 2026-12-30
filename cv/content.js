@@ -21,7 +21,7 @@ export async function getContent(env = process.env) {
     for (const { key: name, value } of rows) {
       if (name in content.settings) content.settings[name] = { ...content.settings[name], ...value };
     }
-    return { settings: content.settings, projects, live: true };
+    return { settings: content.settings, projects: content.settings.works.show ? projects : [], live: true };
   } catch (err) {
     console.error('CV: using built-in content.', err);
     return { ...content, live: false };

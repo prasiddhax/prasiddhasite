@@ -48,7 +48,9 @@ async function load(signal: AbortSignal): Promise<SiteContent> {
     api('projects?select=slug,title,category,year,intro,role,tech,thumbnail,flower_type,offset_top,sort_order,content&status=eq.published&order=sort_order,created_at', { signal }),
     api(`posts?select=slug,title,description,category,author_name,cover_url,published_at,blocks&status=eq.published&published_at=lte.${now}&order=published_at.desc`, { signal }),
   ]);
-  return { settings: mergeSettings(settings), projects, posts };
+  const merged = mergeSettings(settings);
+  // With the portfolio switched off there are no projects, and every page hides its portfolio parts.
+  return { settings: merged, projects: merged.works.show ? projects : [], posts };
 }
 
 const Ctx = createContext<SiteContent>(fallback);

@@ -33,7 +33,7 @@ const ProjectView: React.FC = () => {
   const { slug } = useParams();
   const project = projects.find((p) => p.slug === slug);
   usePageTitle(project?.title ?? 'Project not found');
-  if (!project) return <NotFound what="Project" to="/works" back="Back to works" />;
+  if (!project) return projects.length ? <NotFound what="Project" to="/works" back="Back to works" /> : <NotFound what="Project" />;
 
   return (
     <main className="relative z-10 px-5 md:px-12 pt-24 md:pt-32 pb-16 max-w-7xl mx-auto">

@@ -57,6 +57,9 @@ No cookies and no IP addresses are saved. Bots, people who ask not to be tracked
 - Moon festivals have dates saved to the end of 2031. The page warns you before they run out. Press **Dates** to change or add any.
 - The drawings are in `lib/festivals.json`, the touch animations in `lib/festivalPlay.ts`.
 
+## Show or hide the portfolio
+**Admin > Portfolio** has a switch at the top for the whole portfolio, and one on each project. Hiding never deletes anything.
+
 ## Thumbnails
 
 Every project and article makes its own thumbnail from its title. Nothing to set up, and nothing to do for each one.
