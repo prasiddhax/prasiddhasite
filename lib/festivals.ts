@@ -38,10 +38,10 @@ export const datesOf = (f: Festival, s: FestivalSettings, day = today()): Range[
 export const rangeToday = (f: Festival, s: FestivalSettings, day = today()) => datesOf(f, s, day).find((r) => r[0] <= day && day <= r[1]);
 export const nextRange = (f: Festival, s: FestivalSettings, day = today()) => datesOf(f, s, day).filter((r) => r[1] >= day).sort((a, b) => a[0].localeCompare(b[0]))[0];
 
-const BIG = ['birthday', 'dashain', 'tihar', 'chhath'];
+const BIG = ['birthday', 'dashain', 'tihar', 'kukurtihar', 'chhath'];
 const length = (r: Range) => Date.parse(r[1]) - Date.parse(r[0]);
 
-/** Your own choice first. Otherwise by date: your birthday, Dashain, Tihar and Chhath win, then the shortest festival. */
+/** Your own choice first. Otherwise by date: your birthday, Dashain, Tihar and Chhath win, then the shortest festival. So Kukur Tihar takes over from Tihar for its one day. */
 export function activeFestival(s: FestivalSettings, day = today()): Festival | undefined {
   if (s.on && (!s.until || day <= s.until)) return festivalOf(s.on);
   if (!s.auto) return undefined;
