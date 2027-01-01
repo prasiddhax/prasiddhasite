@@ -47,8 +47,8 @@ const ArticleCard: React.FC<{ post: Post }> = ({ post }) => {
     <Link ref={reveal} to={`/archive/${post.slug}`} className="grid grid-cols-1 sm:grid-cols-12 gap-5 md:gap-8 group border-b border-line pb-10 md:pb-14 last:border-b-0">
       <div className="sm:col-span-5 lg:col-span-4 self-start relative overflow-hidden bg-tile border border-line">
         {own
-          ? <img src={own} alt="" loading="lazy" className="w-full aspect-[4/5] object-cover transition-transform duration-700 group-hover:scale-105" />
-          : <Thumb item={{ title: post.title, category: post.category, year: yearOf(post.published_at), value: post.cover_url }} className="transition-transform duration-700 group-hover:scale-105" />}
+          ? <img src={own} alt="" loading="lazy" className="w-full aspect-[10/7] sm:aspect-[4/5] object-cover transition-transform duration-700 group-hover:scale-105" />
+          : <Thumb card item={{ title: post.title, category: post.category, year: yearOf(post.published_at), value: post.cover_url }} className="transition-transform duration-700 group-hover:scale-105" />}
       </div>
       <div className="sm:col-span-7 lg:col-span-8 min-w-0 flex flex-col justify-center">
         <div className="flex flex-wrap items-center gap-3 mb-3 text-xs font-bold uppercase tracking-wider">

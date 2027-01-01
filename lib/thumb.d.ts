@@ -7,4 +7,4 @@ export function writeThumb(t: Partial<Thumb>): string;
 export function templateFor(item: ThumbItem): Template;
 export function pinThumb(item: ThumbItem): string;
 export function pictureOf(value?: string): string;
-export function drawThumb(item: ThumbItem, options?: { share?: boolean; photo?: string }): string;
+export function drawThumb(item: ThumbItem, options?: { share?: boolean; wide?: boolean; photo?: string }): string;
