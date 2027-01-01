@@ -72,8 +72,12 @@ export const Blocks: React.FC<{ blocks: Block[]; variant: 'post' | 'project' }> 
                 <p className={body}><RichText text={b.text} /></p>
               </div>
             );
-          case 'gallery':
-            return <div key={i} ref={reveal} className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">{(b.images ?? []).map((im, j) => <Figure key={j} image={im} />)}</div>;
+          case 'gallery': {
+            // One picture fills the page, two share it, three or more sit in columns.
+            const images = (b.images ?? []).filter((im) => im?.src);
+            if (images.length === 1) return <Figure key={i} ref={wipe} image={images[0]} />;
+            return <div key={i} ref={reveal} className={`grid grid-cols-2 gap-3 md:gap-6 ${images.length > 2 ? 'md:grid-cols-3' : ''}`}>{images.map((im, j) => <Figure key={j} image={im} />)}</div>;
+          }
           case 'video':
             return <Video key={i} ref={reveal} url={b.url} label={b.label} />;
           case 'color-grid':
