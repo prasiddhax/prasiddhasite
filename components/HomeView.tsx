@@ -7,7 +7,7 @@ import { RichText } from './RichText';
 import { festivalFor } from '../lib/festivals';
 import { NamePiece } from './FestivalPiece';
 import PixelFlower from './PixelFlower';
-import WorkCard from './WorkCard';
+import WorkList from './WorkList';
 import ContactForm from './ContactForm';
 
 const kathmanduTime = () => new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kathmandu' }).format(new Date());
@@ -104,9 +104,7 @@ const HomeView: React.FC = () => {
             </div>
           )}
         </header>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-12">
-          {shown.map((p) => <WorkCard key={p.slug} project={p} />)}
-        </div>
+        <WorkList projects={shown} filter={category} />
       </section>}
 
       {marquee.phrases.length > 0 && (

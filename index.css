@@ -137,6 +137,8 @@ body.is-admin { color-scheme: light; background: #f6f6f4; color: #171717; font-f
 @keyframes rise { from { opacity: 0; translate: 0 32px; } }
 @keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 @keyframes draw { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+/* Cards in the phone row are already there when you swipe to them. */
+@media (max-width: 639px) { .swipe [data-reveal] { opacity: 1; animation: none; } }
 @media print { [data-reveal] { opacity: 1 !important; animation: none !important; } }
 .tiles { position: fixed; inset: 0; z-index: 35; display: grid; overflow: hidden; pointer-events: none; }
 .tile { background: rgb(var(--tile)); outline: 1px solid rgb(var(--tile)); animation: tileIn 0.18s ease-out both; }
